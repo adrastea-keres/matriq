@@ -1,0 +1,95 @@
+.contact-us {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    max-width: 100%;
+
+    background-color: var(--primary-s1);
+    padding: 2rem 4rem;
+    border-radius: 2rem;
+    position: relative;
+    overflow: hidden;
+
+    .contact-us-image {
+        position: absolute;
+        top: 50%;
+        right: 0;
+        transform: translate(50%, -50%);
+
+        img {
+            height: 25rem;
+        }
+    }
+}
+
+.contact-form {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1rem;
+
+    max-width: 50%;
+    flex: 1 1 50%;
+
+    .form-options {
+        display: flex;
+        justify-content: flex-start;
+        align-items: center;
+        gap: 2rem;
+        margin-bottom: 1rem; /* To get that sweet 2rem distance */
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+        }
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        align-items: stretch;
+        justify-content: center;
+
+        label {
+            font-size: var(--font-size-0_75);
+        }
+
+        input, textarea {
+            padding: 0.55rem 1.25rem;
+
+            border: 1px solid var(--primary-inverse);
+            border-radius: 0.5rem;
+            background: var(--primary);
+            font-family: inherit;
+            outline: none;
+            transition: border-color var(--transition-props);
+
+            &::placeholder {
+                font-size: var(--font-size-0_75);
+            }
+
+            &:focus {
+                border-color: var(--accent-s1);
+            }
+        }
+
+        textarea {
+            min-height: 7.5rem;
+            resize: vertical;
+        }
+    }
+
+    .form-submit {
+        background-color: var(--primary-inverse);
+        color: var(--primary);
+
+        &:hover {
+            background: var(--accent);
+            color: var(--primary-inverse);
+        }
+    }
+}

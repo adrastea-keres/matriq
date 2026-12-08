@@ -1,0 +1,161 @@
+@import url('https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@1..144,1..1000&display=swap');
+
+:root {
+    font-size: 16px;
+
+    --font-size-0_50:       0.50rem;
+    --font-size-0_75:       0.75rem;
+    --font-size-1_00:       1.00rem;
+    --font-size-1_25:       1.25rem;
+    --font-size-1_50:       1.50rem;
+    --font-size-2_00:       2.00rem;
+    --font-size-2_50:       2.50rem;
+    --font-size-3_00:       3.00rem;
+    --font-size-4_00:       4.00rem;
+
+    --font-light:           200;
+    --font-regular:         400;
+    --font-semibold:        500;
+    --font-bold:            600;
+
+    --border-radius-outer:  0.75rem;
+
+    --primary:              #ffffff;
+    --primary-s1:           #eeeeee;
+    --primary-inverse:      #000000;
+    --primary-inverse-t1:   #292A32;
+
+    --accent:               #B7E350;
+    --accent-s1:            #90B142;
+    --accent-s2:            #6A8133;
+
+    --accent-inverse:       #22430C;
+    --accent-inverse-s1:    #1E360D;
+    --accent-inverse-s2:    #192A0B;
+
+    --transition-props: 350ms ease;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+html, body {
+    font-family: "Google Sans Flex", Helvetica, sans-serif;
+    line-height: 1.5;
+
+    width: 100vw;
+    height: 100vh;
+    overflow-x: hidden;
+
+    margin: 0;
+    padding: 0;
+
+    background-color: var(--primary);
+    color: var(--primary-inverse);
+    scroll-behavior: smooth;
+}
+
+h1, h2, h3, h4, h5, h6, p {
+    font-weight: var(--font-regular);
+}
+
+.accent { color: var(--accent); }
+
+.button-base {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 0.75rem 1.5rem;
+    white-space: nowrap;
+
+    font-size: var(--font-size-1_00);
+    font-family: "Google Sans Flex", Helvetica, sans-serif;
+    border: none;
+    border-radius: 0.5rem;
+
+    outline: none;
+    cursor: pointer;
+
+    transition: color var(--transition-props),
+                background-color var(--transition-props);
+
+    &.button-radio {
+        width: 1.5rem;
+        height: 1.5rem;
+        border: 1px solid var(--primary-inverse);
+        border-radius: 100rem;
+
+        appearance: none;
+        background: var(--primary);
+
+        margin: 0;
+        padding: 0;
+        display: grid;
+        place-content: center;
+        cursor: pointer;
+
+        &:checked::before {
+            content: "";
+            width: 0.75rem;
+            height: 0.75rem;
+            border-radius: 100rem;
+            background: var(--accent);
+        }
+    }
+
+    &.button-large {
+        padding: 1rem 2rem;
+        font-size: var(--font-size-1_25);
+    }
+
+    &.button-primary {
+        background-color: var(--primary-s1);
+        color: var(--primary-inverse);
+
+        &:hover, &:focus {
+            background-color: var(--accent);
+            color: var(--primary-inverse);
+        }
+    }
+
+    &.button-primary-inverse {
+        background-color: var(--primary-inverse);
+        color: var(--primary);
+
+        &:hover, &:focus {
+            background-color: var(--accent);
+            color: var(--primary-inverse);
+        }
+    }
+
+    &.button-accent {
+        background-color: var(--accent);
+        color: var(--primary-inverse);
+
+        &:hover, &:focus {
+            background-color: var(--accent-s1);
+        }
+    }
+}
+
+.badge {
+    padding: 0 0.25rem;
+    border-radius: 0.5rem;
+
+    &.badge-accent {
+        color: var(--primary-inverse);
+        background-color: var(--accent);
+    }
+
+    &.badge-light {
+        color: var(--primary-inverse);
+        background-color: var(--primary);
+    }
+
+    &.badge-dark {
+        color: var(--primary);
+        background-color: var(--primary-inverse);
+    }
+}

@@ -1,0 +1,38 @@
+.hero {
+    width: 100%;
+    height: calc(100dvh - 113.6px);
+    display: flex;
+
+    & > * {
+        flex: 1 1 0;
+    }
+
+    .hero-left {
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        flex-direction: column;
+        gap: var(--font-size-2_00);
+
+        .hero-left-headline {
+            font-size: var(--font-size-3_00);
+            font-weight: var(--font-semibold);
+            margin: 0;
+        }
+
+        .hero-left-subline {
+            font-size: var(--font-size-1_00);
+            font-weight: var(--font-light);
+        }
+    }
+
+    .hero-right {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+        img {
+            width: 75%;
+        }
+    }
+}

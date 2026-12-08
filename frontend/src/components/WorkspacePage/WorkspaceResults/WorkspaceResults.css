@@ -1,0 +1,7 @@
+.matriq-main {
+    display: grid;
+    flex: 1;
+    overflow: auto;
+
+    padding: 1rem 2rem;
+}

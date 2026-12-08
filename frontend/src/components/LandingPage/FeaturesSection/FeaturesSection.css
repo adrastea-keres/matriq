@@ -1,0 +1,80 @@
+.features {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2rem;
+    width: 100%;
+    margin-block: 2rem;
+
+    .feature {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: clamp(0rem, 1vw, 2rem);
+        padding: 2rem;
+
+        border: 1px solid var(--primary-inverse);
+        border-radius: 2rem;
+        box-shadow: 0 3px var(--primary-inverse);
+
+        .feature-left {
+            display: flex;
+            height: 100%;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: flex-start;
+
+            .feature-header {
+                font-size: var(--font-size-1_50);
+            }
+
+            .feature-learn-more {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 0.75rem;
+                cursor: pointer;
+
+                .icon {
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+
+                    color: var(--accent);
+                    background-color: var(--primary-inverse);
+                    font-size: var(--font-size-1_25);
+
+                    transform: rotate(-20deg);
+                    aspect-ratio: 1/1;
+
+                    border-radius: 100rem;
+                    padding: 0.25rem;
+                }
+            }
+        }
+
+        .feature-img img {
+            width: 100%;
+        }
+
+        &.feature-light {
+            background-color: var(--primary-s1);
+        }
+
+        &.feature-accent {
+            background-image: linear-gradient(to bottom, var(--accent), var(--primary));
+        }
+
+        &.feature-dark {
+            background-image: linear-gradient(to bottom, var(--primary-inverse), var(--accent));
+
+            .feature-learn-more {
+                color: var(--primary);
+
+                .icon {
+                    background-color: var(--primary);
+                    color: var(--primary-inverse);
+                }
+            }
+        }
+    }
+}
