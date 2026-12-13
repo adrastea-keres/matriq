@@ -1,4 +1,5 @@
 import "./LandingPageNavbar.css";
+import {LinkButton} from "../../utils/Button/Button.tsx";
 
 type NavbarListItem = {
     text: string,
@@ -27,12 +28,6 @@ export default function LandingPageNavbar() {
             href: "/#about-us",
             additionalClasses: "",
         },
-        {
-            text: "Get Started",
-            isActive: false,
-            href: "/workspace/",
-            additionalClasses: "button-base get-started",
-        },
     ];
 
     return <nav className="navbar">
@@ -54,6 +49,14 @@ export default function LandingPageNavbar() {
                     </a>
                 </li>
             ))}
+
+            <LinkButton
+                className="navbar-list-item"
+                buttonType="primary-inverse"
+                href={"/workspace/"}
+            >
+                Get Started
+            </LinkButton>
         </ul>
     </nav>
 }

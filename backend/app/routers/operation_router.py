@@ -1,6 +1,10 @@
-from fastapi import APIRouter, Depends, Request as HttpRequest
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, Request as HttpRequest, Response, status
 
 from app.schemas.operation_schemas.operation_definition import (
+    GetOperationDefinitionResponse,
+    GetOperationResultResponse,
     OperationResponse,
     OperationRequest,
     OperationResult,
@@ -13,6 +17,36 @@ operation_router = APIRouter(
     prefix="/operations",
     tags=["Operations"]
 )
+
+@operation_router.get("", response_model=list[GetOperationDefinitionResponse])
+async def get_operation_definitions():
+    return await operation_services.get_operation_definitions()
+
+
+@operation_router.get(
+    "/results",
+    response_model=list[GetOperationResultResponse],
+)
+async def get_operation_results(
+        results_store: ResourceStore[OperationResult] = Depends(get_operation_result_store),
+):
+    return await operation_services.get_operation_results(results_store)
+
+
+@operation_router.delete(
+    "/results/{operation_result_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    response_class=Response,
+)
+async def delete_operation_result(
+        operation_result_id: UUID,
+        results_store: ResourceStore[OperationResult] = Depends(get_operation_result_store),
+) -> None:
+    await operation_services.delete_operation_result(
+        operation_result_id=operation_result_id,
+        results_store=results_store,
+    )
+
 
 @operation_router.post("", response_model=OperationResponse)
 async def handle_operation(

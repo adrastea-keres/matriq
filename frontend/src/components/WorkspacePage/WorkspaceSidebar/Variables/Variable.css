@@ -1,0 +1,9 @@
+.variables .section-body {
+    gap: 1rem;
+
+    .variable {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+}

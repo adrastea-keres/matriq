@@ -8,9 +8,14 @@ from app.schemas.operation_schemas.operation_registries.aggregate_registries.gro
 from app.services.operation_handlers.common import dispatch_registered_operation
 
 
-def handle(request: OperationRequest, operands: list[object]) -> OperationResult:
+def handle(
+    request: OperationRequest,
+    operands: list[object],
+    operand_names: list[str | int | float],
+) -> OperationResult:
     return dispatch_registered_operation(
         request,
         operands,
         AGGREGATION_GROUPED_OPERATIONS,
+        operand_names,
     )

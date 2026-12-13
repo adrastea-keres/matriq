@@ -4,7 +4,7 @@ from uuid import UUID, uuid4
 import numpy as np
 from pydantic import BaseModel, Field
 
-from app.schemas.schemas_base import NO_NAME, NO_DESCRIPTION, NumpyArrayModel
+from app.schemas.schemas_base import NumpyArrayModel
 
 
 # ============================================================
@@ -13,13 +13,10 @@ from app.schemas.schemas_base import NO_NAME, NO_DESCRIPTION, NumpyArrayModel
 
 class VectorMetadata(BaseModel):
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class Vector(NumpyArrayModel):
     id: UUID = Field(default_factory=uuid4)
-    name: str | None = NO_NAME
-    description: str | None = NO_DESCRIPTION
-
+    name: str
     data: np.ndarray
     metadata: VectorMetadata
 
@@ -31,9 +28,18 @@ class Vector(NumpyArrayModel):
 # HTTP SCHEMAS
 # ============================================================
 
+class GetVectorResponse(BaseModel):
+    vector_id: UUID
+    name: str
+    data: list[int | float]
+    metadata: VectorMetadata
+
+
+
+
+
 class CreateVectorRequest(BaseModel):
-    name: str | None = None
-    description: str | None = None
+    name: str
     data: str
 
 class CreateVectorResponse(BaseModel):
@@ -44,9 +50,10 @@ class CreateVectorResponse(BaseModel):
 
 
 
+
+
 class UpdateVectorRequest(BaseModel):
-    name: str | None = None
-    description: str | None = None
+    name: str
     data: str
 
 class UpdateVectorResponse(BaseModel):

@@ -9,6 +9,7 @@
 
     background-color: var(--primary);
     border-bottom: 2px solid var(--primary-s1);
+    font-size: var(--font-size-1_00);
 
     .workspace-navbar-logo {
         display: flex;
@@ -32,7 +33,7 @@
         gap: 1rem;
 
         .workspace-name-group-divider {
-            height: var(--font-size-2_00);
+            height: 2rem;
             width: 1px;
             background-color: var(--primary-inverse);
         }
@@ -56,7 +57,6 @@
         }
 
         .workspace-status-label {
-            font-size: var(--font-size-0_75);
             opacity: 50%;
         }
     }

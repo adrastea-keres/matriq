@@ -1,0 +1,69 @@
+.button-base {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 0.75rem 1.5rem;
+    white-space: nowrap;
+
+    text-decoration: none;
+    font-family: "Google Sans Flex", Helvetica, sans-serif;
+    font-size: inherit;
+    border: none;
+    border-radius: 0.5rem;
+
+    outline: none;
+    cursor: pointer;
+
+    transition: color var(--transition-props),
+                background-color var(--transition-props),
+                box-shadow var(--transition-props);
+
+    &:has(.button-icon, .button-text) {
+        gap: 0.5rem;
+    }
+
+    .button-icon, .button-text {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    &.button-small {
+        padding: 0.5rem 1rem;
+    }
+
+    &.button-large {
+        padding: 1rem 2rem;
+        font-size: var(--font-size-1_25);
+    }
+
+    &.button-primary {
+        background-color: var(--primary-s1);
+        color: var(--primary-inverse);
+
+        &:hover, &:focus {
+            background-color: var(--accent);
+            color: var(--primary-inverse);
+        }
+    }
+
+    &.button-primary-inverse {
+        background-color: var(--primary-inverse);
+        color: var(--primary);
+
+        &:hover, &:focus {
+            background-color: var(--accent);
+            color: var(--primary-inverse);
+        }
+    }
+
+    &.button-accent {
+        background-color: var(--accent);
+        color: var(--primary-inverse);
+
+        &:hover, &:focus {
+            background-color: var(--accent-s1);
+        }
+    }
+}

@@ -1,0 +1,51 @@
+.banner {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 0.5rem 1rem;
+    gap: 1rem;
+
+    --banner-bg-color: var(--primary-s1);
+    --banner-text-color: var(--primary-inverse);
+
+    background-color: var(--banner-bg-color);
+    color: oklch(from var(--banner-text-color) calc(l - 0.325) c h);
+    border-radius: 0.5rem;
+
+    .banner-icon, .banner-text {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .banner-icon {
+        font-size: var(--font-size-1_25);
+    }
+
+    &.banner-small {
+        gap: 0.5rem;
+
+        .banner-icon {
+            font-size: var(--font-size-1_00);
+        }
+
+        .banner-text {
+            font-size: var(--font-size-0_75);
+        }
+    }
+
+    &.banner-success {
+        --banner-bg-color: var(--success);
+        --banner-text-color: var(--success);
+    }
+
+    &.banner-error {
+        --banner-bg-color: var(--error);
+        --banner-text-color: var(--error);
+    }
+
+    &.banner-info {
+        --banner-bg-color: var(--info);
+        --banner-text-color: var(--info);
+    }
+}

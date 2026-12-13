@@ -1,0 +1,218 @@
+.input-form {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1rem;
+
+    .input-file {
+        outline: none;
+
+        &::file-selector-button {
+            margin-right: 0.5rem;
+            padding: 0.55rem 1.25rem;
+
+            font-size: var(--font-size-0_75);
+            font-family: "Google Sans Flex", Helvetica, sans-serif;
+            border: none;
+            border-radius: 0.5rem;
+
+            cursor: pointer;
+            transition: color var(--transition-props),
+            background-color var(--transition-props);
+        }
+
+        &:is(:hover, :focus)::file-selector-button {
+            background-color: var(--accent);
+        }
+    }
+
+    .input-group {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: center;
+        gap: 1rem;
+
+        &.input-group-row {
+            flex-direction: row;
+            width: 100%;
+
+            .input-item {
+                width: 100%;
+            }
+        }
+
+        .input-radio-group {
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            gap: 2rem;
+
+            .input-item {
+                flex-direction: row;
+                align-items: center;
+                justify-content: center;
+                gap: 0.5rem;
+
+                label {
+                    font-size: var(--font-size-0_75);
+                }
+            }
+        }
+
+        .input-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            align-items: stretch;
+            justify-content: center;
+
+            label {
+                font-size: var(--font-size-0_75);
+            }
+        }
+    }
+
+    .input-submit {
+        background-color: var(--primary-inverse);
+        color: var(--primary);
+        width: 100%;
+
+        &:hover {
+            background: var(--accent);
+            color: var(--primary-inverse);
+        }
+    }
+}
+
+
+.input-textbox, .input-textarea {
+    padding: 0.55rem 1.25rem;
+
+    border: 1px solid oklch(from var(--primary-inverse) l c h / 25%);
+    border-radius: 0.5rem;
+    background: var(--primary);
+    font-family: inherit;
+    outline: none;
+
+    transition: border-color var(--transition-props);
+
+    &::placeholder {
+        font-size: var(--font-size-0_75);
+    }
+
+    &:hover, &:focus {
+        border-color: var(--accent-s1);
+    }
+}
+
+.input-textarea {
+    min-height: 7.5rem;
+    resize: vertical;
+}
+
+.input-radio {
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 1px solid var(--primary-inverse);
+    border-radius: 100rem;
+
+    appearance: none;
+    background: var(--primary);
+
+    margin: 0;
+    padding: 0;
+    display: grid;
+    place-content: center;
+    cursor: pointer;
+
+    &:checked::before {
+        content: "";
+        width: 0.75rem;
+        height: 0.75rem;
+        border-radius: 100rem;
+        background: var(--accent);
+    }
+}
+
+.input-select {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding: 0.25rem 0.5rem;
+    gap: 0.5rem;
+
+    border: 1px solid oklch(from var(--primary-inverse) l c h / 25%);
+    border-radius: 0.5rem;
+    background: var(--primary);
+    font-family: inherit;
+    font-size: inherit;
+    outline: none;
+
+    transition: border-color var(--transition-props);
+
+    anchor-name: --input-select-anchor;
+
+    &:hover, &:focus {
+        border-color: var(--accent-s1);
+    }
+
+    &.input-select-large {
+        padding: 0.75rem 1.5rem;
+    }
+
+    .input-select-arrow {
+        font-size: var(--font-size-0_50);
+    }
+
+    & + .input-select-dropdown {
+        position: absolute;
+        left: calc(anchor(right) + 0.25rem);
+        top: anchor(top);
+
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+
+        border-radius: 0.5rem;
+        border: 1px solid oklch(from var(--primary-inverse) l c h / 25%);
+
+        .input-select-dropdown-option {
+            padding: 0.75rem 1.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            width: 100%;
+            border: none;
+            outline: none;
+            font-family: inherit;
+            font-size: inherit;
+
+            background-color: var(--primary);
+            transition: background-color var(--transition-props);
+
+            &[data-selected="true"] {
+                background-color: var(--accent);
+
+                &:hover, &:focus {
+                    background-color: var(--accent);
+                }
+            }
+
+            &:hover, &:focus {
+                background-color: var(--primary-s1);
+            }
+
+            &:first-child {
+                border-radius: 0.5rem 0.5rem 0 0;
+            }
+
+            &:last-child {
+                border-radius: 0 0 0.5rem 0.5rem;
+            }
+        }
+    }
+}

@@ -1,3 +1,60 @@
-.datasets {
+.datasets .section-body .dataset {
+    display: flex;
+    justify-content: stretch;
+    align-items: center;
+    gap: 1rem;
 
+    .dataset-body, .dataset-select {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .dataset-delete {
+        border: none;
+        cursor: pointer;
+        background-color: var(--primary);
+        padding: 0.25rem;
+        aspect-ratio: 1/1;
+        border-radius: 50%;
+
+
+        &:hover, &:focus {
+            background-color: var(--primary-s1);
+        }
+    }
+
+    .dataset-body {
+        flex-direction: column;
+        align-items: start;
+        flex-grow: 1;
+
+        .dataset-details-top, .dataset-details-bottom {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: inherit;
+            gap: 0.5rem;
+        }
+
+        .dataset-details-top {
+            .dataset-title {
+                font-weight: var(--font-semibold);
+            }
+
+            .dataset-format {
+                font-size: var(--font-size-0_50);
+            }
+        }
+
+        .dataset-details-bottom {
+            opacity: 50%;
+        }
+    }
+
+    &:not(:last-of-type) {
+        padding-bottom: 1rem;
+        margin-bottom: 1rem;
+        border-bottom: 1px solid oklch(from var(--primary-inverse) l c h / 25%);
+    }
 }

@@ -1,0 +1,97 @@
+.modal .modal-content {
+    &:has(> .add-operation-form) {
+        box-sizing: border-box;
+        max-height: 80vh;
+    }
+
+    .add-operation-form {
+        min-height: 0;
+        justify-content: flex-start;
+        overflow-y: scroll;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+    }
+
+    .operation-select {
+        position: relative;
+        width: 100%;
+
+        .input-select {
+            width: 100%;
+        }
+
+        .input-select-dropdown {
+            position: absolute;
+            top: calc(100% + 0.25rem);
+            left: 0;
+            z-index: 1;
+            width: 100%;
+            max-height: 16rem;
+            display: block;
+            justify-content: flex-start;
+            overflow-y: auto;
+            align-items: stretch;
+            background-color: var(--primary);
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+
+            &::-webkit-scrollbar {
+                display: none;
+            }
+
+            .input-select-search {
+                width: calc(100% - 1rem);
+                margin: 0.5rem;
+                padding: 0.5rem 0.75rem;
+                background-color: var(--primary);
+            }
+
+            .input-select-dropdown-option[data-selected="true"] {
+                background-color: var(--accent);
+            }
+
+            .input-select-dropdown-option {
+                overflow-x: auto;
+                justify-content: flex-start;
+                gap: 0.5rem;
+                white-space: nowrap;
+                scrollbar-width: none;
+                -ms-overflow-style: none;
+
+                &::-webkit-scrollbar {
+                    display: none;
+                }
+            }
+
+            .operation-option-name {
+                flex-shrink: 0;
+            }
+
+            .operation-option-description {
+                flex-shrink: 0;
+                font-size: var(--font-size-0_75);
+                opacity: 0.5;
+                white-space: nowrap;
+            }
+
+            .input-select-dropdown-empty {
+                padding: 0.75rem 1.5rem;
+            }
+        }
+    }
+
+    .operation-operand-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .operation-operand-group {
+        gap: 0.75rem;
+    }
+
+}

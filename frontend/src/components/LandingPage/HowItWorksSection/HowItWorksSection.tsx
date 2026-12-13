@@ -8,8 +8,27 @@ type Accordion = {
     description: string,
 }
 
+const accordions: Accordion[] = [
+    {
+        title: "Upload Your Dataset",
+        description: "Import your Excel or CSV file containing structured numerical data.",
+    },
+    {
+        title: "Choose Your Operations",
+        description: "Select the statistical computations or linear algebra operations you want to perform.",
+    },
+    {
+        title: "Generate Your Results",
+        description: "Let MatriQ process your data and display the corresponding numerical results, matrices, and visualizations",
+    },
+    {
+        title: "Explore and Understand",
+        description: "Examine your results and use AI-powered insights to better understand the mathematical meaning behind your data.",
+    },
+];
+
 export default function HowItWorksSection() {
-    const [openAccordions, setOpenAccordions] = useState([]);
+    const [openAccordions, setOpenAccordions] = useState<number[]>([]);
 
     const toggleAccordion = (index: number) => {
         setOpenAccordions(prev =>
@@ -18,25 +37,6 @@ export default function HowItWorksSection() {
                 : [...prev, index]
         );
     };
-
-    const accordions: Accordion[] = [
-        {
-            title: "Upload Your Dataset",
-            description: "Import your Excel or CSV file containing structured numerical data.",
-        },
-        {
-            title: "Choose Your Operations",
-            description: "Select the statistical computations or linear algebra operations you want to perform.",
-        },
-        {
-            title: "Generate Your Results",
-            description: "Let MatriQ process your data and display the corresponding numerical results, matrices, and visualizations",
-        },
-        {
-            title: "Explore and Understand",
-            description: "Examine your results and use AI-powered insights to better understand the mathematical meaning behind your data.",
-        },
-    ];
 
     return <article className="accordions">
         {accordions.map((accordion: Accordion, index: number) => (

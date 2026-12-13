@@ -6,6 +6,7 @@ import numpy as np
 from app.schemas.matrix_schemas import (
     Matrix,
     MatrixMetadata,
+    GetMatrixResponse,
 
     CreateMatrixRequest,
     CreateMatrixResponse,
@@ -21,7 +22,7 @@ from app.stores.resource_store import ResourceStore
 # MATRIX SERVICE HELPERS
 # ============================================================
 
-def parse_matrix_data(raw_data: str) -> np.ndarray:
+def _parse_matrix_data(raw_data: str) -> np.ndarray:
     # Check string emptiness
     if not raw_data or not raw_data.strip():
         raise ValueError("Matrix cannot be empty.")
@@ -67,17 +68,30 @@ def parse_matrix_data(raw_data: str) -> np.ndarray:
 # MATRIX SERVICES
 # ============================================================
 
+async def get_matrices(
+        matrix_store: ResourceStore[Matrix],
+) -> list[GetMatrixResponse]:
+    return [
+        GetMatrixResponse(
+            matrix_id=matrix.id,
+            name=matrix.name,
+            data=matrix.data.tolist(),
+            metadata=matrix.metadata,
+        )
+        for matrix in matrix_store.get_all()
+    ]
+
+
 async def create_matrix(
     request: CreateMatrixRequest,
     matrix_store: ResourceStore[Matrix],
 ) -> CreateMatrixResponse:
 
-    matrix_data = parse_matrix_data(request.data)
+    matrix_data = _parse_matrix_data(request.data)
 
     matrix_metadata = MatrixMetadata()
     matrix = Matrix(
         name=request.name,
-        description=request.description,
         data=matrix_data,
         metadata=matrix_metadata,
     )
@@ -105,13 +119,9 @@ async def update_matrix(
             detail="Matrix not found."
         )
 
-    if request.name is not None:
-        matrix.name = request.name
+    matrix.name = request.name
 
-    if request.description is not None:
-        matrix.description = request.description
-
-    matrix.data = parse_matrix_data(request.data)
+    matrix.data = _parse_matrix_data(request.data)
 
     updated_matrix = matrix_store.update(matrix.id, matrix)
     assert isinstance(updated_matrix, Matrix)

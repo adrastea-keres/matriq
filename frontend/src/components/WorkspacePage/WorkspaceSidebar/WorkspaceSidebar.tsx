@@ -1,34 +1,33 @@
 import "./WorkspaceSidebar.css";
+
+import {useWorkspaceSidebarStore} from "../../../stores/workspaceSidebarStore.ts";
+
 import InputSource from "./InputSource/InputSource.tsx";
 import Datasets from "./Datasets/Datasets.tsx";
-
-import {faFilter} from "@fortawesome/free-solid-svg-icons";
-import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
+import Variables from "./Variables/Variables.tsx";
+import Matrices from "./Matrices/Matrices.tsx";
+import Vectors from "./Vectors/Vectors.tsx";
+import Operations from "./Operations/Operations.tsx";
 
 export default function WorkspaceSidebar() {
+    const currentInputSource = useWorkspaceSidebarStore(
+        (state) => state.currentInputSource,
+    );
+
     return <aside className="workspace-sidebar">
         <InputSource />
 
-        <Datasets />
+        {currentInputSource === 'dataset'
+            ? <>
+                <Datasets />
+                <Variables />
+            </>
+            : <>
+                <Matrices />
+                <Vectors />
+            </>
+        }
 
-        <section className="workspace-sidebar-section">
-            <header className="section-header">
-                <div className="section-header-details">
-                    <h1>Variables</h1>
-                    <span className="section-header-count">5</span>
-                </div>
-
-                <span className="section-filter">
-                    <FontAwesomeIcon icon={faFilter} />
-                </span>
-            </header>
-        </section>
-
-        <section className="workspace-sidebar-section">
-            <header className="section-header">
-                <h1>Analysis Items</h1>
-                <span className="section-header-count">5</span>
-            </header>
-        </section>
+        <Operations />
     </aside>
 }

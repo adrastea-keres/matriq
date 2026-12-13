@@ -1,4 +1,3 @@
-from datetime import datetime, timezone
 from uuid import UUID
 import numpy as np
 from fastapi import HTTPException
@@ -11,6 +10,7 @@ from app.schemas.filter_schemas import (
     FilterCondition,
     DatasetFilter,
     FilterMetadata,
+    GetFilterResponse,
 
     CreateFilterRequest,
     CreateFilterResponse, UpdateFilterRequest, UpdateFilterResponse,
@@ -136,6 +136,29 @@ def retrieve_result_cache(
 # FILTER SERVICES
 # ============================================================
 
+async def get_filters(
+        dataset_id: UUID,
+        dataset_store: ResourceStore[Dataset],
+) -> list[GetFilterResponse]:
+    dataset = dataset_store.get(dataset_id)
+    if dataset is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Dataset not found."
+        )
+
+    return [
+        GetFilterResponse(
+            dataset_id=dataset.id,
+            filter_id=dataset_filter.id,
+            name=dataset_filter.name,
+            conditions=dataset_filter.conditions,
+            metadata=dataset_filter.metadata,
+        )
+        for dataset_filter in dataset.filters
+    ]
+
+
 async def create_filter(
         dataset_id: UUID,
         request: CreateFilterRequest,
@@ -158,7 +181,6 @@ async def create_filter(
 
     dataset_filter = DatasetFilter(
         name=request.name,
-        description=request.description,
         result_cache=result_cache,
         conditions=request.conditions,
         metadata=dataset_filter_metadata,
@@ -185,15 +207,12 @@ async def create_filter(
 
 
 
-# Replaces the dataset's original filter with the updated
-# filter, then changes the updated_at metadata.
+# Replaces the dataset's original filter with the updated filter.
 def update_dataset_filters(
         dataset: Dataset,
         dataset_filter: DatasetFilter,
         dataset_store: ResourceStore[Dataset],
 ) -> Dataset:
-    dataset_filter.metadata.updated_at = datetime.now(timezone.utc)
-
     for i, f in enumerate(dataset.filters):
         if f.id == dataset_filter.id:
             dataset.filters[i] = dataset_filter
@@ -236,11 +255,7 @@ async def update_filter(
             detail="Dataset filter not found."
         )
 
-    if request.name is not None:
-        dataset_filter.name = request.name
-
-    if request.description is not None:
-        dataset_filter.description = request.description
+    dataset_filter.name = request.name
 
     if request.active is not None:
         dataset_filter.metadata.active = request.active
@@ -264,7 +279,6 @@ async def update_filter(
     return UpdateFilterResponse(
         dataset_id=updated_dataset.id,
         filter_id=dataset_filter.id,
-        updated_at=dataset_filter.metadata.updated_at,
     )
 
 

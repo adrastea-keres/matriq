@@ -6,7 +6,7 @@ from typing import Literal, Annotated
 import numpy as np
 from pydantic import BaseModel, Field, model_validator
 
-from app.schemas.schemas_base import NO_NAME, NO_DESCRIPTION, NumpyArrayModel
+from app.schemas.schemas_base import NumpyArrayModel
 
 
 
@@ -99,12 +99,10 @@ class FilterMetadata(BaseModel):
     observations_out: int
 
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class DatasetFilter(NumpyArrayModel):
     id: UUID = Field(default_factory=uuid4)
-    name: str | None = NO_NAME
-    description: str | None = NO_DESCRIPTION
+    name: str
 
     # Contains indices of filtered observations
     # Update every condition update or dataset replacement
@@ -121,8 +119,7 @@ class DatasetFilter(NumpyArrayModel):
 # ============================================================
 
 class CreateFilterRequest(BaseModel):
-    name: str | None = None
-    description: str | None = None
+    name: str
     conditions: list[FilterCondition]
 
 class CreateFilterResponse(BaseModel):
@@ -131,13 +128,19 @@ class CreateFilterResponse(BaseModel):
     metadata: FilterMetadata
 
 
+class GetFilterResponse(BaseModel):
+    dataset_id: UUID
+    filter_id: UUID
+    name: str
+    conditions: list[FilterCondition]
+    metadata: FilterMetadata
+
+
 class UpdateFilterRequest(BaseModel):
-    name: str | None = None
-    description: str | None = None
+    name: str
     conditions: list[FilterCondition] | None = None
     active: bool | None = None
 
 class UpdateFilterResponse(BaseModel):
     dataset_id: UUID
     filter_id: UUID
-    updated_at: datetime

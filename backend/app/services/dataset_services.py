@@ -12,6 +12,7 @@ from app.schemas.dataset_schemas import (
     DatasetMetadata,
     DatasetVariable,
 
+    GetDatasetResponse,
     UploadDatasetRequest,
     UploadDatasetResponse,
     UpdateDatasetResponse,
@@ -28,6 +29,64 @@ from app.stores.resource_store import ResourceStore
 # ============================================================
 # DATASET SERVICES
 # ============================================================
+
+async def get_datasets(
+        dataset_store: ResourceStore[Dataset],
+) -> list[GetDatasetResponse]:
+    return [
+        GetDatasetResponse(
+            dataset_id=dataset.id,
+            title=dataset.title,
+            metadata=dataset.metadata,
+        )
+        for dataset in dataset_store.get_all()
+    ]
+
+
+async def get_dataset_variables(
+        dataset_id: UUID,
+        dataset_store: ResourceStore[Dataset],
+) -> list[DatasetVariable]:
+    dataset = dataset_store.get(dataset_id)
+    if dataset is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Dataset not found."
+        )
+
+    return dataset.metadata.variables
+
+
+def _parse_numeric_column(values: pd.Series) -> pd.Series | None:
+    # Accept plain numbers and correctly grouped thousands separators.
+    non_missing = values.dropna()
+    if non_missing.empty:
+        return None
+
+    normalized = non_missing.astype("string").str.strip()
+    plain_number = normalized.str.fullmatch(
+        r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?"
+    )
+    grouped_number = normalized.str.fullmatch(
+        r"[+-]?\d{1,3}(?:,\d{3})+(?:\.\d*)?(?:[eE][+-]?\d+)?"
+    )
+
+    # Do not silently interpret malformed values such as "1,2" as 12.
+    if not (plain_number | grouped_number).all():
+        return None
+
+    parsed_values = pd.to_numeric(
+        normalized.str.replace(",", "", regex=False),
+        errors="coerce",
+    )
+    if parsed_values.isna().any():
+        return None
+
+    # Preserve missing entries so they can be handled by the existing row deletion.
+    numeric_values = pd.Series(np.nan, index=values.index, dtype=np.float64)
+    numeric_values.loc[non_missing.index] = parsed_values.to_numpy(dtype=np.float64)
+    return numeric_values
+
 
 async def upload_dataset(
         dataset_file: UploadFile,
@@ -68,6 +127,16 @@ async def upload_dataset(
     # Count the total number of missing values.
     missing_values = int(df.isna().sum().sum())
 
+    # Infer each variable's type from its non-missing values before normalizing or deleting rows.
+    variable_types = []
+    numeric_columns = []
+    for index in range(len(df.columns)):
+        numeric_column = _parse_numeric_column(df.iloc[:, index])
+        numeric_columns.append(numeric_column)
+        variable_types.append(
+            "numerical" if numeric_column is not None else "categorical"
+        )
+
     # Normalize the missing values into np.nan.
     df = df.astype(object).where(df.notna(), np.nan)
 
@@ -86,23 +155,25 @@ async def upload_dataset(
         variables=[
             DatasetVariable(
                 name=str(column),
-                description=f"{column}: numerical",
-                type="numerical",
+                type=variable_types[index],
             )
-            for column in df.columns
+            for index, column in enumerate(df.columns)
         ],
     )
 
-    # Convert columns into NumPy arrays. This is immutable.
-    dataset_data = {
-        variable.id: df.iloc[:, index].to_numpy()
-        for index, variable in enumerate(dataset_metadata.variables)
-    }
+    # Store recognized numerical columns as numeric arrays for downstream operations.
+    dataset_data = {}
+    for index, variable in enumerate(dataset_metadata.variables):
+        numeric_column = numeric_columns[index]
+        if numeric_column is not None:
+            values = numeric_column.loc[df.index].to_numpy(dtype=np.float64)
+        else:
+            values = df.iloc[:, index].to_numpy()
+        dataset_data[variable.id] = values
 
     # Construct the dataset for in-memory storage.
     dataset = Dataset(
-        name=request.name,
-        description=request.description,
+        title=request.title,
         data=dataset_data,
         metadata=dataset_metadata,
         filters=[]
@@ -136,18 +207,14 @@ async def update_dataset(
             detail="Dataset not found."
         )
 
-    if request.name is not None:
-        dataset.name = request.name
-
-    if request.description is not None:
-        dataset.description = request.description
+    if request.title is not None:
+        dataset.title = request.title
 
     updated_dataset = dataset_store.update(dataset.id, dataset)
     assert isinstance(updated_dataset, Dataset)
 
     return UpdateDatasetResponse(
         dataset_id=updated_dataset.id,
-        updated_at=updated_dataset.metadata.updated_at
     )
 
 
@@ -169,6 +236,8 @@ async def update_dataset_variable(
         request: UpdateDatasetVariableRequest,
         dataset_store: ResourceStore[Dataset]
 ) -> UpdateDatasetVariableResponse:
+    print(request)
+
     dataset = dataset_store.get(dataset_id)
     if dataset is None:
         raise HTTPException(
@@ -184,19 +253,14 @@ async def update_dataset_variable(
             detail="Dataset variable not found."
         )
 
-    if request.name is not None:
-        variable.name = request.name
-
-    if request.description is not None:
-        variable.description = request.description
+    variable.type = request.type
 
     updated_dataset = dataset_store.update(dataset_id, dataset)
-    assert isinstance(update_dataset, Dataset)
+    assert isinstance(updated_dataset, Dataset)
 
     return UpdateDatasetVariableResponse(
         dataset_id=updated_dataset.id,
         variable_id=variable.id,
-        updated_at=updated_dataset.metadata.updated_at
     )
 
 

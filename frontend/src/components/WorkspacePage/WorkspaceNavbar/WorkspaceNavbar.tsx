@@ -13,9 +13,9 @@ export default function WorkspaceNavbar() {
             <span className="workspace-name">untitled</span>
         </div>
 
-        <div className="workspace-status">
-            <span className="workspace-status-icon" />
-            <span className="workspace-status-label">All changes saved</span>
-        </div>
+        {/*<div className="workspace-status">*/}
+        {/*    <span className="workspace-status-icon" />*/}
+        {/*    <span className="workspace-status-label">All changes saved</span>*/}
+        {/*</div>*/}
     </nav>
 }

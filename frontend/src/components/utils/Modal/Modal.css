@@ -1,0 +1,69 @@
+.modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    font-size: inherit;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    z-index: 9999;
+
+    .modal-content {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+
+        position: relative;
+        background: white;
+        padding: 2rem 4rem;
+        border-radius: 1rem;
+
+        width: 90%;
+        max-width: 40rem;
+
+        animation: modalFadeIn 0.3s ease;
+
+        .modal-headers {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: center;
+
+            .modal-header {
+                font-size: var(--font-size-2_00);
+                margin-block: 0;
+            }
+
+            .modal-subheader {
+                font-size: var(--font-size-0_75);
+                margin-block: 0;
+                opacity: 50%;
+            }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+
+            border: none;
+            background: none;
+            font-size: var(--font-size-1_50);
+            cursor: pointer;
+        }
+    }
+}
+
+@keyframes modalFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(1rem);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

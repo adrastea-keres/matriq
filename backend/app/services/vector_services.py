@@ -6,6 +6,7 @@ import numpy as np
 from app.schemas.vector_schemas import (
     Vector,
     VectorMetadata,
+    GetVectorResponse,
 
     CreateVectorRequest,
     CreateVectorResponse,
@@ -23,7 +24,7 @@ from app.stores.resource_store import ResourceStore
 # VECTOR SERVICE HELPERS
 # ============================================================
 
-def parse_vector_data(raw_data: str) -> np.ndarray:
+def _parse_vector_data(raw_data: str) -> np.ndarray:
     # Check string emptiness
     if not raw_data or not raw_data.strip():
         raise ValueError("Vector cannot be empty.")
@@ -53,17 +54,30 @@ def parse_vector_data(raw_data: str) -> np.ndarray:
 # VECTOR SERVICES
 # ============================================================
 
+async def get_vectors(
+        vector_store: ResourceStore[Vector],
+) -> list[GetVectorResponse]:
+    return [
+        GetVectorResponse(
+            vector_id=vector.id,
+            name=vector.name,
+            data=vector.data.tolist(),
+            metadata=vector.metadata,
+        )
+        for vector in vector_store.get_all()
+    ]
+
+
 async def create_vector(
     request: CreateVectorRequest,
     vector_store: ResourceStore[Vector],
 ) -> CreateVectorResponse:
 
-    vector_data = parse_vector_data(request.data)
+    vector_data = _parse_vector_data(request.data)
 
     vector_metadata = VectorMetadata()
     vector = Vector(
         name=request.name,
-        description=request.description,
         data=vector_data,
         metadata=vector_metadata,
     )
@@ -92,13 +106,9 @@ async def update_vector(
         )
     assert isinstance(vector, Vector)
 
-    if request.name is not None:
-        vector.name = request.name
+    vector.name = request.name
 
-    if request.description is not None:
-        vector.description = request.description
-
-    vector.data = parse_vector_data(request.data)
+    vector.data = _parse_vector_data(request.data)
 
     updated_vector = vector_store.update(vector.id, vector)
     assert isinstance(updated_vector, Vector)

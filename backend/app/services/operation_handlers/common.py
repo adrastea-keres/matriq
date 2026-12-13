@@ -1,4 +1,5 @@
 import math
+import re
 from typing import Any
 from uuid import UUID
 
@@ -29,6 +30,7 @@ _REQUEST_TYPE_BY_OPERAND_TYPE = {
     OperandType.SCALAR: "scalar",
 }
 
+# Used for _result_items() because they're a bit special.
 _DECOMPOSITION_LABELS = {
     "lu_decomposition": (
         "Permutation Matrix",
@@ -45,12 +47,14 @@ _DECOMPOSITION_LABELS = {
 
 
 
+# Look up the selected registry entry; its domain and category were selected earlier.
+
 def dispatch_registered_operation(
     request: OperationRequest,
     resolved_operands: list[Any],
     definitions: list[OperationDefinition],
+    operand_names: list[str | int | float] | None = None,
 ) -> OperationResult:
-    # Look up the selected registry entry; its domain and category were selected earlier.
     definition = next(
         (
             operation
@@ -68,13 +72,19 @@ def dispatch_registered_operation(
 
     # Adapt frontend operands to the function signature declared by the registry.
     operands = _prepare_operands(definition, request, resolved_operands)
+
     # Run the registered function, then convert its return value into API result items.
-    value = definition.associated_function(*operands)
-    result_items = _result_items(definition, value)
+    result_value = definition.associated_function(*operands)
+
+    result_items = _result_items(definition, result_value, operand_names or [])
 
     return OperationResult(
         name=request.name or definition.name,
         description=request.description or definition.description,
+        domain=request.domain,
+        category=request.category,
+        operation_id=request.operation_id,
+        operand_names=operand_names or [],
         result_items=result_items,
         metadata=OperationResultMetadata(),
     )
@@ -85,45 +95,62 @@ def dispatch_registered_operation(
 
 
 
+# The request and resolved values must stay aligned in their original order.
 def _prepare_operands(
     definition: OperationDefinition,
     request: OperationRequest,
     resolved_operands: list[Any],
 ) -> list[Any]:
-    # The request and resolved values must stay aligned in their original order.
     if len(request.operands) != len(resolved_operands):
         raise ValueError("Resolved operand count does not match the request.")
 
     prepared: list[Any] = []
-    request_index = 0
+    request_index = 0 # Tracks which operand in the request is currently being processed.
 
+    # What this basically does is that it checks the resolved operands
+    # against the operand definition of the operation. For example, an
+    # operation like PCA wants the first-to-second-last operand variables
+    # to be column-wise combined to one matrix for the associated function.
     for spec_index, spec in enumerate(definition.operands):
-        # Reserve enough remaining inputs for every later operand's minimum count.
+
+        # This calculates the minimum number of operands
+        # that must be reserved for all subsequent specifications.
         minimum_after = sum(
             later_spec.operand_min
             for later_spec in definition.operands[spec_index + 1:]
         )
+
+        # Calculate how many request operands belong to this specification.
+        # Reserve the minimum required count for all later specifications.
+        # For example, [height, weight, age, gender] can split as three
+        # repeated values for the first specification and gender for the next.
         available = len(request.operands) - request_index
         count = available - minimum_after
 
+        # We restrict the operand count to the specification's maximum.
         if spec.operand_max is not None:
             count = min(count, spec.operand_max)
 
+        # We want the operand count to at least meet the specification's minimum.
         if count < spec.operand_min:
             raise ValueError(
                 f"Operation '{definition.id}' requires at least "
                 f"{spec.operand_min} operand(s) for '{spec.label}'."
             )
 
+        # And of course we want to ensure that the operand
+        # count is at most the specification's maximum.
         if spec.operand_max is not None and count > spec.operand_max:
             raise ValueError(
                 f"Operation '{definition.id}' accepts at most "
                 f"{spec.operand_max} operand(s) for '{spec.label}'."
             )
 
+        # We extract the values and enforce the types.
         end_index = request_index + count
         supplied = request.operands[request_index:end_index]
         values = resolved_operands[request_index:end_index]
+
         expected_type = _REQUEST_TYPE_BY_OPERAND_TYPE[spec.type]
 
         # Registry declarations describe what the UI should send; enforce it here too.
@@ -135,25 +162,31 @@ def _prepare_operands(
                 )
 
         if spec.operand_max is None and expected_type == "variable":
+            # Repeated variables become matrix columns for the associated function.
+            prepared.append(
+                _combine_variable_columns(
+                    resolved_operands,
+                    request_index,
+                    end_index,
+                    require_numeric=spec.type == OperandType.NUMERICAL_VAR,
+                )
+            )
+        else:
+            """
+            If the operand specification has a maximum, or
+            its expected type isn't "variable", the function
+            simply appends the resolved values individually.
+
+            extend() adds two arrays together, unlike append()
+            which would add the entire values array to prepared lmao.
+            """
             if spec.type == OperandType.NUMERICAL_VAR:
-                # Numerical repeatable operands are passed as columns of one matrix.
-                prepared.append(
-                    _combine_variable_arrays(
-                        resolved_operands,
-                        request_index,
-                        end_index,
-                    )
+                prepared.extend(
+                    _coerce_numeric_variable(value, request_index + offset)
+                    for offset, value in enumerate(values)
                 )
             else:
-                # Categorical/identifier repeats are combined without numeric checks.
-                prepared.append(
-                    _combine_variable_columns(
-                        values,
-                        request_index,
-                    )
-                )
-        else:
-            prepared.extend(values)
+                prepared.extend(values)
 
         request_index = end_index
 
@@ -165,35 +198,89 @@ def _prepare_operands(
     return prepared
 
 
+def _coerce_numeric_variable(variable: Any, index: int) -> np.ndarray:
+    # Convert numeric text to floats before numerical functions validate the array.
+    array = np.asarray(variable)
+    if np.issubdtype(array.dtype, np.number):
+        return array
+
+    try:
+        return array.astype(np.float64)
+    except (TypeError, ValueError, OverflowError):
+        plain_number = re.compile(
+            r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?"
+        )
+        grouped_number = re.compile(
+            r"[+-]?\d{1,3}(?:,\d{3})+(?:\.\d*)?(?:[eE][+-]?\d+)?"
+        )
+        values = []
+
+        for value in array:
+            if isinstance(value, (str, np.str_)):
+                value = str(value).strip()
+                if grouped_number.fullmatch(value):
+                    value = value.replace(",", "")
+                elif not plain_number.fullmatch(value):
+                    raise TypeError(
+                        f"Operand at index {index} must contain numerical data."
+                    )
+            values.append(value)
+
+        try:
+            return np.asarray(values, dtype=np.float64)
+        except (TypeError, ValueError, OverflowError) as error:
+            raise TypeError(
+                f"Operand at index {index} must contain numerical data."
+            ) from error
+
+
 
 
 
 def _combine_variable_columns(
-    values: list[Any],
+    operands: list[Any],
     start_index: int,
+    end_index: int | None = None,
+    *,
+    require_numeric: bool = False,
 ) -> np.ndarray:
-    # Repeated variables become columns so operations can work row-by-row.
+    # Select one variable group from the resolved operand list.
+    variables = operands[start_index:end_index]
     arrays = []
 
-    for offset, value in enumerate(values):
-        array = np.asarray(value)
+    if not variables:
+        raise ValueError("At least one variable is required.")
+
+    for index, variable in enumerate(variables, start=start_index):
+        array = np.asarray(variable)
+
         # Each selected variable represents one observation column, not a matrix.
         if array.ndim != 1:
             raise ValueError(
-                f"Operand at index {start_index + offset} must be "
+                f"Operand at index {index} must be "
                 "a one-dimensional array."
             )
-        arrays.append(array)
 
-    if not arrays:
-        raise ValueError("At least one variable is required.")
+        if array.size == 0:
+            raise ValueError(f"Operand at index {index} cannot be empty.")
+
+        if require_numeric:
+            array = _coerce_numeric_variable(array, index)
+
+            # NaN and infinity can invalidate numerical operations.
+            if not np.all(np.isfinite(array)):
+                raise ValueError(
+                    f"Operand at index {index} contains non-finite values."
+                )
+
+        arrays.append(array)
 
     if len({array.size for array in arrays}) != 1:
         raise ValueError(
             "All variables must have the same number of observations."
         )
 
-    # A shared observation count is required before columns can be stacked.
+    # A shared observation count is required before stacking columns.
     return np.column_stack(arrays)
 
 
@@ -202,31 +289,35 @@ def _combine_variable_columns(
 
 def _result_items(
     definition: OperationDefinition,
-    value: Any,
+    result_value: Any,
+    operand_names: list[str | int | float],
 ) -> list[OperationResultItem]:
     # Some scientific functions return structured objects or tuples, not one value.
     operation_id = definition.id
 
-    if hasattr(value, "statistic") and hasattr(value, "pvalue"):
+    if hasattr(result_value, "statistic") and hasattr(result_value, "pvalue"):
         # Convert common statistical-test objects into separate labeled results.
         items = [
-            _make_result_item("Test statistic", value.statistic, definition),
-            _make_result_item("P-value", value.pvalue, definition),
+            _make_result_item("Test statistic", result_value.statistic, definition, operand_names),
+            _make_result_item("P-value", result_value.pvalue, definition, operand_names),
         ]
 
-        degrees_of_freedom = getattr(value, "df", getattr(value, "dof", None))
+        degrees_of_freedom = getattr(result_value, "df", getattr(result_value, "dof", None))
         if degrees_of_freedom is not None:
             items.append(
-                _make_result_item("Degrees of freedom", degrees_of_freedom, definition)
+                _make_result_item(
+                    "Degrees of freedom", degrees_of_freedom, definition, operand_names
+                )
             )
 
-        expected_frequencies = getattr(value, "expected_freq", None)
+        expected_frequencies = getattr(result_value, "expected_freq", None)
         if expected_frequencies is not None:
             items.append(
                 _make_result_item(
                     "Expected frequencies",
                     expected_frequencies,
                     definition,
+                    operand_names,
                 )
             )
 
@@ -234,7 +325,7 @@ def _result_items(
 
     if operation_id == "frequency_distribution":
         # Keep categories and their counts together as a chartable two-column table.
-        categories, frequencies = value
+        categories, frequencies = result_value
         table = Table(
             columns=["Value", "Frequency"],
             rows=[
@@ -242,11 +333,15 @@ def _result_items(
                 for category, frequency in zip(categories, frequencies)
             ],
         )
-        return [_make_result_item("Frequency Distribution", table, definition)]
+        return [
+            _make_result_item(
+                "Frequency Distribution", table, definition, operand_names
+            )
+        ]
 
     if operation_id.startswith("grouped_"):
         # Grouped operations return group labels alongside one or more result columns.
-        groups, values = value
+        groups, values = result_value
         values = np.asarray(values, dtype=object)
         if values.ndim == 1:
             values = values.reshape(-1, 1)
@@ -259,17 +354,28 @@ def _result_items(
             + [_table_cell(cell) for cell in row]
             for group, row in zip(groups, values)
         ]
-        return [_make_result_item("Grouped Results", Table(columns=columns, rows=rows), definition)]
+        return [
+            _make_result_item(
+                "Grouped Results",
+                Table(columns=columns, rows=rows),
+                definition,
+                operand_names,
+            )
+        ]
 
-    if isinstance(value, tuple):
+    if isinstance(result_value, tuple):
         # Explain interval tuples as one result; other tuples represent distinct outputs.
         if operation_id in {"confidence_interval", "proportion_confidence_interval"}:
-            return [_make_result_item("Confidence Interval", list(value), definition)]
+            return [
+                _make_result_item(
+                    "Confidence Interval", list(result_value), definition, operand_names
+                )
+            ]
 
         labels = _DECOMPOSITION_LABELS.get(operation_id)
         if labels is None:
             labels = tuple(
-                f"Result {index + 1}" for index in range(len(value))
+                f"Result {index + 1}" for index in range(len(result_value))
             )
 
         return [
@@ -277,23 +383,26 @@ def _result_items(
                 labels[index] if index < len(labels) else f"Result {index + 1}",
                 item,
                 definition,
+                operand_names,
             )
-            for index, item in enumerate(value)
+            for index, item in enumerate(result_value)
         ]
 
     if operation_id == "system_solution_count":
         # Replace numeric sentinel values with text that is meaningful to users.
-        if np.isinf(value):
-            value = "Infinitely many solutions"
-        elif value == 0:
-            value = "No solutions"
-        elif value == 1:
-            value = "One solution"
+        if np.isinf(result_value):
+            result_value = "Infinitely many solutions"
+        elif result_value == 0:
+            result_value = "No solutions"
+        elif result_value == 1:
+            result_value = "One solution"
 
-    if isinstance(value, (bool, np.bool_)):
-        value = "Yes" if value else "No"
+    if isinstance(result_value, (bool, np.bool_)):
+        result_value = "Yes" if result_value else "No"
 
-    return [_make_result_item(definition.name, value, definition)]
+    return [
+        _make_result_item(definition.name, result_value, definition, operand_names)
+    ]
 
 
 
@@ -304,16 +413,119 @@ def _make_result_item(
     label: str,
     value: Any,
     definition: OperationDefinition,
+    operand_names: list[str | int | float],
 ) -> OperationResultItem:
     # Normalize the value first so the API type matches the JSON-ready representation.
     result_type, normalized_value = _normalize_value(value)
     return OperationResultItem(
         type=result_type,
         label=label,
-        interpretation=definition.description,
+        interpretation=_interpret_result(label, definition, operand_names),
         value=normalized_value,
         recommended_visual=_recommended_visual(definition.id, result_type),
     )
+
+
+def _interpret_result(
+    label: str,
+    definition: OperationDefinition,
+    operand_names: list[str | int | float],
+) -> str:
+    # Give common descriptive statistics concise, direct interpretations.
+    descriptive_meanings = {
+        "mean": "arithmetic mean",
+        "median": "median",
+        "mode": "most frequently occurring value",
+        "max": "maximum value",
+        "min": "minimum value",
+        "range": "range",
+        "variance": "population variance",
+        "standard_deviation": "population standard deviation",
+        "quantile": "requested percentile value",
+        "interquartile_range": "interquartile range",
+        "skewness": "skewness",
+        "kurtosis": "kurtosis",
+    }
+    source = _join_operand_names(operand_names)
+    meaning = descriptive_meanings.get(definition.id)
+
+    if meaning is not None:
+        return f"The {meaning} of {source}."
+
+    if label == "Test statistic":
+        return (
+            f"The test statistic calculated by {definition.name} using {source}."
+        )
+
+    if label == "P-value":
+        return (
+            f"The probability, assuming the null hypothesis, of observing a result "
+            f"at least as extreme as this one for {definition.name}."
+        )
+
+    if label == "Degrees of freedom":
+        return f"The degrees of freedom associated with {definition.name}."
+
+    if label == "Expected frequencies":
+        return (
+            f"The frequencies expected under the null hypothesis for "
+            f"{definition.name}."
+        )
+
+    if definition.id == "confidence_interval":
+        variable = operand_names[0] if operand_names else "the selected variable"
+        if len(operand_names) > 1:
+            return (
+                f"The lower and upper bounds of the estimated population mean for "
+                f"{variable} at confidence level {operand_names[1]}."
+            )
+        return (
+            f"The lower and upper bounds of the estimated population mean for "
+            f"{variable}."
+        )
+
+    if definition.id == "proportion_confidence_interval":
+        return (
+            "The lower and upper Wilson score bounds for the estimated population "
+            "proportion."
+        )
+
+    if definition.id == "quantile" and len(operand_names) > 1:
+        return f"The value at percentile {operand_names[1]} of {operand_names[0]}."
+
+    if definition.id == "frequency_distribution":
+        return f"The count of each observed category in {source}."
+
+    if definition.id.startswith("grouped_"):
+        grouping_variable = (
+            operand_names[0]
+            if operand_names
+            else "the selected grouping variable"
+        )
+        return (
+            f"The {definition.name.lower()} results calculated separately for "
+            f"each group in {grouping_variable}."
+        )
+
+    if definition.id in _DECOMPOSITION_LABELS:
+        return (
+            f"The {label.lower()} component produced by the {definition.name} "
+            f"of {source}."
+        )
+
+    return f"The {label.lower()} produced by {definition.name} using {source}."
+
+
+def _join_operand_names(operand_names: list[str | int | float]) -> str:
+    # Use natural language for one, two, or several selected operands.
+    if not operand_names:
+        return "the supplied inputs"
+    names = [str(name) for name in operand_names]
+    if len(names) == 1:
+        return names[0]
+    if len(names) == 2:
+        return f"{names[0]} and {names[1]}"
+    return f"{', '.join(names[:-1])}, and {names[-1]}"
 
 
 
@@ -581,86 +793,34 @@ def _recommended_visual(
 
 
 
-def _combine_variable_arrays(
-    operands: list[np.ndarray | float | int],
-    start: int,
-    end: int | None = None,
-) -> np.ndarray:
-    # Select only this operand group's variables before validating their shared shape.
-    variables = operands[start:end]
 
-    if not variables:
-        raise ValueError("At least one numerical variable is required.")
-
-    arrays = []
-
-    for index, variable in enumerate(variables, start=start):
-        array = np.asarray(variable)
-
-        # A variable represents one column of observations; reject nested or scalar data.
-        if array.ndim != 1:
-            raise ValueError(
-                f"Operand at index {index} must be a one-dimensional array."
-            )
-
-        if array.size == 0:
-            raise ValueError(
-                f"Operand at index {index} cannot be empty."
-            )
-
-        if not np.issubdtype(array.dtype, np.number):
-            raise TypeError(
-                f"Operand at index {index} must contain numerical data."
-            )
-
-        # NaN and infinity can invalidate many numerical operations and checks.
-        if not np.all(np.isfinite(array)):
-            raise ValueError(
-                f"Operand at index {index} contains non-finite values."
-            )
-
-        arrays.append(array)
-
-    if len({array.size for array in arrays}) != 1:
-        raise ValueError(
-            "All numerical variables must have the same number of observations."
-        )
-
-    # Stack each variable as a column, preserving each observation as a row.
-    return np.column_stack(arrays)
-
-
-
-
-
-
-
+# Scalars arrive as user-provided values, whereas
+# resource types arrive as UUIDs that must be looked up.
 def resolve_operand(
     operand: OperationRequestOperand,
     app_state: Any,
-    filtered_datasets: dict[UUID, DatasetData] | None = None,
+    filtered_dataset_data: DatasetData | None = None,
 ) -> Any:
-    # Scalars arrive as values; resource types arrive as IDs that must be looked up.
     match operand.type:
+        # Since scalars are user-provided, just ignore them.
         case "scalar":
             return operand.value
 
+        # Variable data must come from the already-filtered dataset passed by the service.
         case "variable":
-            # Variable data must come from the already-filtered dataset passed by the service.
             variable_id = operand.value
+            assert isinstance(variable_id, UUID)
 
-            if filtered_datasets is None or operand.dataset_id not in filtered_datasets:
+            if filtered_dataset_data is None:
                 raise LookupError("Filtered dataset data not found.")
 
-            dataset_data = filtered_datasets[operand.dataset_id]
-
-            if variable_id not in dataset_data:
+            if variable_id not in filtered_dataset_data:
                 raise LookupError("Variable data not found.")
 
-            return dataset_data[variable_id]
+            return filtered_dataset_data[variable_id]
 
+        # Vectors and matrices live in separate app-level stores.
         case "vector":
-            # Vectors and matrices live in separate app-level stores.
             vector = app_state.vector_store.get(operand.value)
 
             if vector is None:
@@ -677,13 +837,14 @@ def resolve_operand(
             return matrix.data
 
 
+# Resolve each UUID reference in order so it
+# remains aligned with the operation definition.
 def resolve_operands(
     operands: list[OperationRequestOperand],
     app_state: Any,
-    filtered_datasets: dict[UUID, DatasetData] | None = None,
+    filtered_dataset_data: DatasetData | None = None,
 ) -> list[Any]:
-    # Resolve each reference in order so it remains aligned with the operation definition.
     return [
-        resolve_operand(operand, app_state, filtered_datasets)
+        resolve_operand(operand, app_state, filtered_dataset_data)
         for operand in operands
     ]

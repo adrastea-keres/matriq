@@ -6,6 +6,8 @@ from fastapi import HTTPException
 from app.schemas.dataset_schemas import DatasetData
 from app.schemas.operation_schemas.operation_definition import (
     AggregationCategory,
+    GetOperationDefinitionResponse,
+    GetOperationResultResponse,
     LinearAlgebraCategory,
     OperationDomain,
     OperationRequest,
@@ -13,10 +15,110 @@ from app.schemas.operation_schemas.operation_definition import (
     OperationResult,
     StatisticalCategory,
 )
+from app.schemas.operation_schemas.operation_registries.aggregate_registries.grouped_registry import (
+    AGGREGATION_GROUPED_OPERATIONS,
+)
+from app.schemas.operation_schemas.operation_registries.aggregate_registries.non_grouped_registry import (
+    AGGREGATION_NON_GROUPED_OPERATIONS,
+)
+from app.schemas.operation_schemas.operation_registries.aggregate_registries.window_registry import (
+    STATISTICAL_WINDOW_OPERATIONS,
+)
+from app.schemas.operation_schemas.operation_registries.linear_algebra_registries.decomposition_registry import (
+    LINEAR_ALGEBRA_DECOMPOSITION_OPERATIONS,
+)
+from app.schemas.operation_schemas.operation_registries.linear_algebra_registries.linear_system_registry import (
+    LINEAR_ALGEBRA_LINEAR_SYSTEM_OPERATIONS,
+)
+from app.schemas.operation_schemas.operation_registries.linear_algebra_registries.matrix_registry import (
+    LINEAR_ALGEBRA_MATRIX_OPERATIONS,
+)
+from app.schemas.operation_schemas.operation_registries.linear_algebra_registries.transformation_registry import (
+    LINEAR_ALGEBRA_TRANSFORMATION_OPERATIONS,
+)
+from app.schemas.operation_schemas.operation_registries.linear_algebra_registries.vector_registry import (
+    LINEAR_ALGEBRA_VECTOR_OPERATIONS,
+)
+from app.schemas.operation_schemas.operation_registries.statistical_registries.correlation_registry import (
+    STATISTICS_CORRELATION_OPERATIONS,
+)
+from app.schemas.operation_schemas.operation_registries.statistical_registries.descriptive_registry import (
+    STATISTICS_DESCRIPTIVE_OPERATIONS,
+)
+from app.schemas.operation_schemas.operation_registries.statistical_registries.inferential_registry import (
+    STATISTICS_INFERENTIAL_OPERATIONS,
+)
+from app.schemas.operation_schemas.operation_registries.statistical_registries.multivariate_analysis_registry import (
+    STATISTICS_MULTIVARIATE_ANALYSIS_OPERATIONS,
+)
+from app.schemas.operation_schemas.operation_registries.statistical_registries.regression_modeling_registry import (
+    STATISTICS_REGRESSION_MODELING_OPERATIONS,
+)
 from app.services.operation_handlers.common import (
     resolve_operands,
 )
 from app.stores.resource_store import ResourceStore
+
+
+_OPERATION_DEFINITIONS = [
+    *STATISTICS_DESCRIPTIVE_OPERATIONS,
+    *STATISTICS_INFERENTIAL_OPERATIONS,
+    *STATISTICS_MULTIVARIATE_ANALYSIS_OPERATIONS,
+    *STATISTICS_CORRELATION_OPERATIONS,
+    *STATISTICS_REGRESSION_MODELING_OPERATIONS,
+    *LINEAR_ALGEBRA_VECTOR_OPERATIONS,
+    *LINEAR_ALGEBRA_MATRIX_OPERATIONS,
+    *LINEAR_ALGEBRA_LINEAR_SYSTEM_OPERATIONS,
+    *LINEAR_ALGEBRA_DECOMPOSITION_OPERATIONS,
+    *LINEAR_ALGEBRA_TRANSFORMATION_OPERATIONS,
+    *AGGREGATION_NON_GROUPED_OPERATIONS,
+    *AGGREGATION_GROUPED_OPERATIONS,
+    *STATISTICAL_WINDOW_OPERATIONS,
+]
+
+
+async def get_operation_definitions() -> list[GetOperationDefinitionResponse]:
+    return [
+        GetOperationDefinitionResponse(
+            operation_id=definition.id,
+            name=definition.name,
+            description=definition.description,
+            domain=definition.domain,
+            category=definition.category,
+            operands=definition.operands,
+        )
+        for definition in _OPERATION_DEFINITIONS
+    ]
+
+
+async def get_operation_results(
+    results_store: ResourceStore[OperationResult],
+) -> list[GetOperationResultResponse]:
+    return [
+        GetOperationResultResponse(
+            operation_result_id=result.id,
+            name=result.name,
+            description=result.description,
+            domain=result.domain,
+            category=result.category,
+            operation_id=result.operation_id,
+            operand_names=result.operand_names,
+            result_items=result.result_items,
+            metadata=result.metadata,
+        )
+        for result in results_store.get_all()
+    ]
+
+
+async def delete_operation_result(
+    operation_result_id: UUID,
+    results_store: ResourceStore[OperationResult],
+) -> None:
+    if not results_store.delete(operation_result_id):
+        raise HTTPException(
+            status_code=404,
+            detail="Operation result not found.",
+        )
 
 
 async def handle_operation(
@@ -24,32 +126,44 @@ async def handle_operation(
     app_state: Any,
     results_store: ResourceStore[OperationResult],
 ) -> OperationResponse:
-    filtered_datasets: dict[UUID, DatasetData] = {}
+    filtered_dataset_data: DatasetData | None = None
 
     try:
-        for operand in request.operands:
-            if operand.type != "variable":
-                continue
+        # Extract all the variable operand UUIDs here then process them if any.
+        variable_operands = [
+            operand for operand in request.operands
+            if operand.type == "variable"
+        ]
 
-            dataset_id = operand.dataset_id
+        if variable_operands:
+            # Now, the app practically only allows the user to configure variable operands
+            # from the currently active dataset (and there can only be one dataset active at a time),
+            # but that's a frontend state thing that we must validate.
+            dataset_ids = {operand.dataset_id for operand in variable_operands}
 
-            if dataset_id not in filtered_datasets:
-                dataset = app_state.dataset_store.get(dataset_id)
-
-                if dataset is None:
-                    raise LookupError("Dataset not found.")
-
-                filtered_datasets[dataset_id] = (
-                    dataset.apply_dataset_filters()
+            if len(dataset_ids) > 1:
+                raise ValueError(
+                    "All variable operands in one operation must belong to "
+                    "the same dataset."
                 )
+
+            dataset_id = variable_operands[0].dataset_id
+            assert isinstance(dataset_id, UUID)
+            dataset = app_state.dataset_store.get(dataset_id)
+
+            if dataset is None:
+                raise LookupError("Dataset not found.")
+
+            filtered_dataset_data = dataset.apply_dataset_filters()
 
         operands = resolve_operands(
             request.operands,
             app_state,
-            filtered_datasets,
+            filtered_dataset_data,
         )
+        operand_names = _get_operand_names(request, app_state)
 
-        result = _handle_domain(request, operands)
+        result = _handle_domain(request, operands, operand_names)
 
     except LookupError as error:
         raise HTTPException(status_code=404, detail=str(error)) from error
@@ -70,14 +184,15 @@ async def handle_operation(
 def _handle_domain(
     request: OperationRequest,
     operands: list[Any],
+    operand_names: list[str | int | float],
 ) -> OperationResult:
     match request.domain:
         case OperationDomain.STATISTICS:
-            return _handle_statistics(request, operands)
+            return _handle_statistics(request, operands, operand_names)
         case OperationDomain.LINEAR_ALGEBRA:
-            return _handle_linear_algebra(request, operands)
+            return _handle_linear_algebra(request, operands, operand_names)
         case OperationDomain.AGGREGATION:
-            return _handle_aggregation(request, operands)
+            return _handle_aggregation(request, operands, operand_names)
         case _:
             raise HTTPException(
                 status_code=400,
@@ -88,28 +203,29 @@ def _handle_domain(
 def _handle_statistics(
     request: OperationRequest,
     operands: list[Any],
+    operand_names: list[str | int | float],
 ) -> OperationResult:
     match request.category:
         case StatisticalCategory.DESCRIPTIVE:
             from app.services.operation_handlers.statistics_descriptive import handle
 
-            return handle(request, operands)
+            return handle(request, operands, operand_names)
         case StatisticalCategory.INFERENTIAL:
             from app.services.operation_handlers.statistics_inferential import handle
 
-            return handle(request, operands)
+            return handle(request, operands, operand_names)
         case StatisticalCategory.MULTIVARIATE_ANALYSIS:
             from app.services.operation_handlers.statistics_multivariate_analysis import handle
 
-            return handle(request, operands)
+            return handle(request, operands, operand_names)
         case StatisticalCategory.CORRELATION:
             from app.services.operation_handlers.statistics_correlation import handle
 
-            return handle(request, operands)
+            return handle(request, operands, operand_names)
         case StatisticalCategory.REGRESSION_MODELING:
             from app.services.operation_handlers.statistics_regression_modeling import handle
 
-            return handle(request, operands)
+            return handle(request, operands, operand_names)
         case _:
             raise _category_domain_error(request)
 
@@ -117,28 +233,29 @@ def _handle_statistics(
 def _handle_linear_algebra(
     request: OperationRequest,
     operands: list[Any],
+    operand_names: list[str | int | float],
 ) -> OperationResult:
     match request.category:
         case LinearAlgebraCategory.VECTOR:
             from app.services.operation_handlers.linear_algebra_vector import handle
 
-            return handle(request, operands)
+            return handle(request, operands, operand_names)
         case LinearAlgebraCategory.MATRIX:
             from app.services.operation_handlers.linear_algebra_matrix import handle
 
-            return handle(request, operands)
+            return handle(request, operands, operand_names)
         case LinearAlgebraCategory.LINEAR_SYSTEM:
             from app.services.operation_handlers.linear_algebra_linear_system import handle
 
-            return handle(request, operands)
+            return handle(request, operands, operand_names)
         case LinearAlgebraCategory.DECOMPOSITION:
             from app.services.operation_handlers.linear_algebra_decomposition import handle
 
-            return handle(request, operands)
+            return handle(request, operands, operand_names)
         case LinearAlgebraCategory.TRANSFORMATION:
             from app.services.operation_handlers.linear_algebra_transformation import handle
 
-            return handle(request, operands)
+            return handle(request, operands, operand_names)
         case _:
             raise _category_domain_error(request)
 
@@ -146,20 +263,21 @@ def _handle_linear_algebra(
 def _handle_aggregation(
     request: OperationRequest,
     operands: list[Any],
+    operand_names: list[str | int | float],
 ) -> OperationResult:
     match request.category:
         case AggregationCategory.NON_GROUPED:
             from app.services.operation_handlers.aggregation_non_grouped import handle
 
-            return handle(request, operands)
+            return handle(request, operands, operand_names)
         case AggregationCategory.GROUPED:
             from app.services.operation_handlers.aggregation_grouped import handle
 
-            return handle(request, operands)
+            return handle(request, operands, operand_names)
         case AggregationCategory.WINDOW:
             from app.services.operation_handlers.aggregation_window import handle
 
-            return handle(request, operands)
+            return handle(request, operands, operand_names)
         case _:
             raise _category_domain_error(request)
 
@@ -172,3 +290,38 @@ def _category_domain_error(request: OperationRequest) -> HTTPException:
             f"domain '{request.domain}'."
         ),
     )
+
+
+def _get_operand_names(
+    request: OperationRequest,
+    app_state: Any,
+) -> list[str | int | float]:
+    # Keep one display name aligned
+    # with each user-supplied operand.
+    names: list[str | int | float] = []
+    unnamed_counts: dict[str, int] = {}
+
+    for operand in request.operands:
+        name = None
+
+        if operand.type == "variable":
+            dataset = app_state.dataset_store.get(operand.dataset_id)
+            variable = dataset.get_variable(operand.value) if dataset else None
+            name = getattr(variable, "name", None)
+        elif operand.type == "matrix":
+            matrix = app_state.matrix_store.get(operand.value)
+            name = getattr(matrix, "name", None)
+        elif operand.type == "vector":
+            vector = app_state.vector_store.get(operand.value)
+            name = getattr(vector, "name", None)
+        if operand.type == "scalar":
+            names.append(operand.value)
+            continue
+
+        if not name or name.lower() == "untitled":
+            unnamed_counts[operand.type] = unnamed_counts.get(operand.type, 0) + 1
+            name = f"{operand.type.capitalize()} {unnamed_counts[operand.type]}"
+
+        names.append(name)
+
+    return names

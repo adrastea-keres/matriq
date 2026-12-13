@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 import numpy as np
 
 from app.schemas.filter_schemas import DatasetFilter
-from app.schemas.schemas_base import NO_NAME, NO_DESCRIPTION, NumpyArrayModel
+from app.schemas.schemas_base import NumpyArrayModel
 
 
 
@@ -20,7 +20,6 @@ type VariableType = Literal["identifier", "numerical", "categorical"]
 class DatasetVariable(BaseModel):
     id: UUID = Field(default_factory=uuid4)
     name: str # Must have a name
-    description: str = NO_DESCRIPTION
     type: VariableType
 
 
@@ -39,14 +38,12 @@ class DatasetMetadata(BaseModel):
     variables: list[DatasetVariable]
 
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 type DatasetData = dict[UUID, np.ndarray]
 
 class Dataset(NumpyArrayModel):
     id: UUID = Field(default_factory=uuid4)
-    name: str | None = NO_NAME
-    description: str | None = NO_DESCRIPTION
+    title: str
 
     data: DatasetData
     metadata: DatasetMetadata
@@ -116,9 +113,14 @@ class Dataset(NumpyArrayModel):
 # HTTP SCHEMAS
 # ============================================================
 
+class GetDatasetResponse(BaseModel):
+    dataset_id: UUID
+    title: str
+    metadata: DatasetMetadata
+
+
 class UploadDatasetRequest(BaseModel):
-    name: str | None = None
-    description: str | None = None
+    title: str
 
 class UploadDatasetResponse(BaseModel):
     metadata: DatasetMetadata
@@ -127,21 +129,16 @@ class UploadDatasetResponse(BaseModel):
 
 
 class UpdateDatasetRequest(BaseModel):
-    name: str | None = None
-    description: str | None = None
+    title: str
 
 class UpdateDatasetResponse(BaseModel):
     dataset_id: UUID
-    updated_at: datetime
 
 
 
 class UpdateDatasetVariableRequest(BaseModel):
-    name: str | None = None
-    description: str | None = None
     type: VariableType
 
 class UpdateDatasetVariableResponse(BaseModel):
     dataset_id: UUID
     variable_id: UUID
-    updated_at: datetime

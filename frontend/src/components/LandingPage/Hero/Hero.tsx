@@ -1,5 +1,7 @@
 import "./Hero.css";
 
+import {LinkButton} from "../../utils/Button/Button.tsx";
+
 export default function Hero() {
     return <main className="hero">
         <section className="hero-left">
@@ -11,7 +13,12 @@ export default function Hero() {
                 Upload your numerical datasets, perform statistical and linear algebra operations, and explore your results through numerical summaries, matrices, and interactive visualizations—all enhanced with AI-powered insights.
             </div>
 
-            <button className="button-base button-accent">Get Started</button>
+            <LinkButton
+                href="/workspace/"
+                buttonType="accent"
+            >
+                Get Started
+            </LinkButton>
         </section>
 
         <section className="hero-right">

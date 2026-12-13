@@ -7,7 +7,6 @@ from uuid import UUID, uuid4
 from pydantic import BaseModel, model_validator, Field
 
 from app.schemas.operation_schemas.operation_operands import OperationOperand
-from app.schemas.schemas_base import NO_NAME, NO_DESCRIPTION
 
 
 
@@ -98,6 +97,16 @@ class OperationDefinition(BaseModel):
         return self
 
 
+class GetOperationDefinitionResponse(BaseModel):
+    operation_id: str
+    name: str
+    description: str
+
+    domain: OperationDomain
+    category: OperationCategory
+    operands: list[OperationOperand]
+
+
 
 
 
@@ -174,13 +183,29 @@ class OperationResultItem(BaseModel):
 
 class OperationResultMetadata(BaseModel):
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class OperationResult(BaseModel):
     id: UUID = Field(default_factory=uuid4)
 
-    name: str | None = NO_NAME
-    description: str | None = NO_DESCRIPTION
+    name: str
+    description: str
+    domain: OperationDomain
+    category: OperationCategory
+    operation_id: str
+    operand_names: list[str | Scalar]
+
+    result_items: list[OperationResultItem]
+    metadata: OperationResultMetadata
+
+
+class GetOperationResultResponse(BaseModel):
+    operation_result_id: UUID
+    name: str
+    description: str
+    domain: OperationDomain
+    category: OperationCategory
+    operation_id: str
+    operand_names: list[str | Scalar]
 
     result_items: list[OperationResultItem]
     metadata: OperationResultMetadata
@@ -260,8 +285,8 @@ class OperationRequestOperand(BaseModel):
         return self
 
 class OperationRequest(BaseModel):
-    name: str | None = None
-    description: str | None = None
+    name: str
+    description: str
 
     domain: OperationDomain
     category: OperationCategory

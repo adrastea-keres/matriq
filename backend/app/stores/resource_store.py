@@ -1,15 +1,8 @@
 from uuid import UUID
-from datetime import datetime, timezone
-from typing import TypeVar, Generic, Protocol
+from typing import TypeVar, Generic
 
 
-class MetadataProtocol(Protocol):
-    updated_at: datetime
-
-class HasMetadata(Protocol):
-    metadata: MetadataProtocol
-
-Resource = TypeVar("Resource", bound=HasMetadata)
+Resource = TypeVar("Resource")
 
 class ResourceStore(Generic[Resource]):
 
@@ -22,11 +15,13 @@ class ResourceStore(Generic[Resource]):
     def get(self, resource_id: UUID) -> Resource | None:
         return self._resource.get(resource_id)
 
+    def get_all(self) -> list[Resource]:
+        return list(self._resource.values())
+
     def update(self, resource_id: UUID, resource: Resource) -> Resource | None:
         if not self.exists(resource_id):
             return None
 
-        resource.metadata.updated_at = datetime.now(timezone.utc)
         self._resource[resource_id] = resource
         return resource
 
