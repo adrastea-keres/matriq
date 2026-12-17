@@ -1,11 +1,14 @@
 import "./Datasets.css";
 
-import {faXmark} from "@fortawesome/free-solid-svg-icons";
-import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
-
 import {useDatasets, useDeleteDataset} from "../../../../hooks/use-datasets.ts";
+import {Badge} from "../../../utils/Badge/Badge.tsx";
+import {RadioInput} from "../../../utils/Input/Input.tsx";
+import SidebarListState from "../../../utils/SidebarListState/SidebarListState.tsx";
+import ResourceRow from "../components/ResourceRow/ResourceRow.tsx";
+import WorkspaceSidebarSection from "../components/WorkspaceSidebarSection/WorkspaceSidebarSection.tsx";
 
 export default function Datasets() {
+    // Used to display the list of uploaded datasets.
     const {
         data: datasets,
         isLoading,
@@ -14,6 +17,8 @@ export default function Datasets() {
         setActiveDatasetId,
     } = useDatasets();
 
+
+    // Dataset deletion logic
     const deleteDatasetMutation = useDeleteDataset();
 
     function handleDelete(datasetId: string) {
@@ -22,81 +27,61 @@ export default function Datasets() {
         });
     }
 
-    return <section className="workspace-sidebar-section datasets">
-        <header className="section-header">
-            <h1>Datasets</h1>
-            <span className="section-header-count">
-                {datasets?.length ?? "0"}
-            </span>
-        </header>
 
-        <main className="section-body">
-            {!datasets || datasets.length === 0 ? (
-                <div className="no-content">
-                    <h1>No datasets found</h1>
-                    <p>Please upload a dataset first.</p>
-                </div>
-            ) : isLoading ? (
-                <div className="no-content">
-                    <h1>Loading datasets...</h1>
-                    <p>Currently snooping around the backend...</p>
-                </div>
-            ) : error ? (
-                <div className="no-content">
-                    <h1>Something went wrong :(</h1>
-                    <p>{error.message}.</p>
-                </div>
-            ) : (
-                datasets.map((dataset) => (
-                    <div
-                        key={dataset.dataset_id}
-                        className="dataset"
-                    >
-                        <button
-                            className="dataset-delete button-base"
-                            onClick={() => handleDelete(dataset.dataset_id)}
-                        >
-                            <FontAwesomeIcon icon={faXmark} />
-                        </button>
 
-                        <div className="dataset-body">
-                            <h1 className="dataset-details-top">
-                                <span className="dataset-title">{dataset.title}</span>
+    return <WorkspaceSidebarSection
+        className="datasets"
+        title="Datasets"
+        count={datasets?.length ?? 0}
+    >
+        <SidebarListState
+            isLoading={isLoading}
+            error={error}
+            isEmpty={!datasets || datasets.length === 0}
 
-                                <span className="dataset-format badge badge-primary-s1">
-                                    {dataset.metadata.format.toUpperCase()}
-                                </span>
-                            </h1>
+            loadingTitle="Loading datasets..."
+            loadingDescription="Currently snooping around the backend..."
 
-                            <div className="dataset-details-bottom">
-                                    <span>
-                                        {dataset.metadata.observations} observations
-                                    </span>
+            emptyTitle="No datasets found"
+            emptyDescription="Please upload a dataset first."
+        >
 
-                                <span>•</span>
-
-                                <span>
-                                        {dataset.metadata.variables.length} variables
-                                    </span>
-                            </div>
-                        </div>
-
+            {datasets?.map((dataset) => (
+                <ResourceRow
+                    key={dataset.dataset_id}
+                    className="dataset"
+                    bodyClassName="dataset-body"
+                    onDelete={() => handleDelete(dataset.dataset_id)}
+                    trailing={
                         <div className="dataset-select">
-                            <input
-                                type="radio"
-                                className="input-radio"
+                            <RadioInput
                                 name="active-dataset"
-                                checked={
-                                    activeDatasetId === dataset.dataset_id
-                                }
-                                onChange={() =>
-                                    setActiveDatasetId(dataset.dataset_id)
-                                }
+                                checked={activeDatasetId === dataset.dataset_id}
+                                onChange={() => setActiveDatasetId(dataset.dataset_id)}
                             />
                         </div>
+                    }
+                >
+
+                    <h1 className="dataset-details-top">
+                        <span className="dataset-title">
+                            {dataset.title}
+                        </span>
+
+                        <Badge className="dataset-format" variant="primary-s1">
+                            {dataset.metadata.format.toUpperCase()}
+                        </Badge>
+                    </h1>
+
+                    <div className="dataset-details-bottom">
+                        <span>{dataset.metadata.observations} observations</span>
+                        <span>•</span>
+                        <span>{dataset.metadata.variables.length} variables</span>
                     </div>
-                ))
-            )}
-        </main>
-    </section>
+
+                </ResourceRow>
+            ))}
+
+        </SidebarListState>
+    </WorkspaceSidebarSection>;
 }

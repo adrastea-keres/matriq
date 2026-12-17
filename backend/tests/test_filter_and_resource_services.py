@@ -13,9 +13,9 @@ from app.schemas.dataset_schemas import (
     UpdateDatasetVariableRequest,
 )
 from app.schemas.filter_schemas import (
+    CreateFilterRequest,
     DatasetFilter,
     FilterMetadata,
-    RangeCondition,
     UpdateFilterRequest,
     ValueCondition,
     ValueConditionOperator,
@@ -30,7 +30,7 @@ from app.services.dependencies import (
     get_vector_store,
 )
 from app.services.dataset_services import update_dataset_variable
-from app.services.filter_services import update_filter
+from app.services.filter_services import create_filter, update_filter
 from app.services.matrix_services import delete_matrix
 from app.services.vector_services import delete_vector
 from app.stores.resource_store import ResourceStore
@@ -48,6 +48,7 @@ def make_dataset() -> tuple[Dataset, DatasetFilter]:
     )
     dataset_filter = DatasetFilter(
         name="Positive values",
+        excludes=False,
         result_cache=np.array([1, 2]),
         conditions=[condition],
         metadata=FilterMetadata(
@@ -79,6 +80,7 @@ class FilterServiceTests(unittest.IsolatedAsyncioTestCase):
         created_at = dataset_filter.metadata.created_at
         original_conditions = dataset_filter.conditions.copy()
         original_cache = dataset_filter.result_cache.copy()
+        self.assertNotIn("conditions", UpdateFilterRequest.model_fields)
 
         response = await update_filter(
             dataset_id=dataset.id,
@@ -108,31 +110,57 @@ class FilterServiceTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertTrue(dataset_filter.metadata.active)
 
-    async def test_condition_update_recalculates_cache_and_preserves_active(self):
+    async def test_creation_excludes_matching_observations_by_default(self):
         dataset, dataset_filter = make_dataset()
+        dataset.filters = []
         dataset_store = ResourceStore()
         dataset_store.add(dataset.id, dataset)
-        updated_condition = RangeCondition(
-            target_variable=dataset.metadata.variables[0].id,
-            min=0,
-            max=2,
-            inclusive=True,
-        )
+        condition = dataset_filter.conditions[0]
 
-        await update_filter(
+        await create_filter(
             dataset_id=dataset.id,
-            filter_id=dataset_filter.id,
-            request=UpdateFilterRequest(
-                name=dataset_filter.name,
-                conditions=[updated_condition],
+            request=CreateFilterRequest(
+                name="Exclude positive values",
+                conditions=[condition],
             ),
             dataset_store=dataset_store,
         )
 
-        self.assertTrue(dataset_filter.metadata.active)
-        np.testing.assert_array_equal(dataset_filter.result_cache, [0, 1, 2])
-        self.assertEqual(dataset_filter.metadata.observations_in, 3)
-        self.assertEqual(dataset_filter.metadata.observations_out, 0)
+        created_filter = dataset.filters[0]
+        self.assertTrue(created_filter.excludes)
+        np.testing.assert_array_equal(created_filter.result_cache, [0])
+        self.assertEqual(created_filter.metadata.observations_in, 1)
+        self.assertEqual(created_filter.metadata.observations_out, 2)
+        np.testing.assert_array_equal(
+            dataset.apply_dataset_filters()[dataset.metadata.variables[0].id],
+            [0],
+        )
+
+    async def test_creation_can_include_matching_observations(self):
+        dataset, dataset_filter = make_dataset()
+        dataset.filters = []
+        dataset_store = ResourceStore()
+        dataset_store.add(dataset.id, dataset)
+
+        await create_filter(
+            dataset_id=dataset.id,
+            request=CreateFilterRequest(
+                name="Include positive values",
+                conditions=dataset_filter.conditions,
+                excludes=False,
+            ),
+            dataset_store=dataset_store,
+        )
+
+        created_filter = dataset.filters[0]
+        self.assertFalse(created_filter.excludes)
+        np.testing.assert_array_equal(created_filter.result_cache, [1, 2])
+        self.assertEqual(created_filter.metadata.observations_in, 2)
+        self.assertEqual(created_filter.metadata.observations_out, 1)
+        np.testing.assert_array_equal(
+            dataset.apply_dataset_filters()[dataset.metadata.variables[0].id],
+            [1, 2],
+        )
 
 
 class ResourceDeletionTests(unittest.IsolatedAsyncioTestCase):
@@ -306,6 +334,7 @@ class ResourceDeletionRouteTests(unittest.TestCase):
         self.assertEqual(response.json()[0]["filter_id"], str(dataset_filter.id))
         self.assertEqual(response.json()[0]["conditions"][0]["type"], "value")
         self.assertEqual(response.json()[0]["name"], dataset_filter.name)
+        self.assertFalse(response.json()[0]["excludes"])
         self.assertNotIn("description", response.json()[0])
         self.assertNotIn("result_cache", response.json()[0])
 

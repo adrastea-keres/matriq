@@ -48,4 +48,13 @@
         --banner-bg-color: var(--info);
         --banner-text-color: var(--info);
     }
+
+    &.banner-interpretation {
+        --banner-bg-color: oklch(from var(--accent) l c h / 50%);
+        --banner-text-color: var(--accent-s2);
+
+        .banner-icon {
+            opacity: 50%;
+        }
+    }
 }

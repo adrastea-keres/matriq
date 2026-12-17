@@ -184,31 +184,26 @@ class OperationResultItem(BaseModel):
 class OperationResultMetadata(BaseModel):
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-class OperationResult(BaseModel):
+class OperationResultBase(BaseModel):
+    name: str
+    description: str
+    domain: OperationDomain
+    category: OperationCategory
+    operation_id: str
+    operation_name: str
+    operand_names: list[str | Scalar]
+    filters_applied: list[str] = Field(default_factory=list)
+
+    result_items: list[OperationResultItem]
+    metadata: OperationResultMetadata
+
+
+class OperationResult(OperationResultBase):
     id: UUID = Field(default_factory=uuid4)
 
-    name: str
-    description: str
-    domain: OperationDomain
-    category: OperationCategory
-    operation_id: str
-    operand_names: list[str | Scalar]
 
-    result_items: list[OperationResultItem]
-    metadata: OperationResultMetadata
-
-
-class GetOperationResultResponse(BaseModel):
+class GetOperationResultResponse(OperationResultBase):
     operation_result_id: UUID
-    name: str
-    description: str
-    domain: OperationDomain
-    category: OperationCategory
-    operation_id: str
-    operand_names: list[str | Scalar]
-
-    result_items: list[OperationResultItem]
-    metadata: OperationResultMetadata
 
 
 

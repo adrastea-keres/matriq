@@ -76,7 +76,17 @@ def dispatch_registered_operation(
     # Run the registered function, then convert its return value into API result items.
     result_value = definition.associated_function(*operands)
 
-    result_items = _result_items(definition, result_value, operand_names or [])
+    matrix_descriptions = _matrix_operand_descriptions(
+        request.operands,
+        resolved_operands,
+        operand_names or [],
+    )
+    result_items = _result_items(
+        definition,
+        result_value,
+        operand_names or [],
+        matrix_descriptions,
+    )
 
     return OperationResult(
         name=request.name or definition.name,
@@ -84,6 +94,7 @@ def dispatch_registered_operation(
         domain=request.domain,
         category=request.category,
         operation_id=request.operation_id,
+        operation_name=definition.name,
         operand_names=operand_names or [],
         result_items=result_items,
         metadata=OperationResultMetadata(),
@@ -291,34 +302,51 @@ def _result_items(
     definition: OperationDefinition,
     result_value: Any,
     operand_names: list[str | int | float],
+    matrix_descriptions: list[str] | None = None,
 ) -> list[OperationResultItem]:
     # Some scientific functions return structured objects or tuples, not one value.
     operation_id = definition.id
+    matrix_descriptions = matrix_descriptions or []
+
+    def make_item(label: str, value: Any) -> OperationResultItem:
+        return _make_result_item(
+            label,
+            value,
+            definition,
+            operand_names,
+            matrix_descriptions,
+        )
 
     if hasattr(result_value, "statistic") and hasattr(result_value, "pvalue"):
         # Convert common statistical-test objects into separate labeled results.
+        statistic_label = (
+            "Correlation coefficient"
+            if operation_id in {
+                "pearson_correlation",
+                "spearman_correlation",
+                "kendall_tau",
+            }
+            else "Test statistic"
+        )
         items = [
-            _make_result_item("Test statistic", result_value.statistic, definition, operand_names),
-            _make_result_item("P-value", result_value.pvalue, definition, operand_names),
+            make_item(statistic_label, result_value.statistic),
+            make_item("P-value", result_value.pvalue),
         ]
 
-        degrees_of_freedom = getattr(result_value, "df", getattr(result_value, "dof", None))
+        degrees_of_freedom = getattr(
+            result_value,
+            "df",
+            getattr(result_value, "dof", None),
+        )
         if degrees_of_freedom is not None:
             items.append(
-                _make_result_item(
-                    "Degrees of freedom", degrees_of_freedom, definition, operand_names
-                )
+                make_item("Degrees of freedom", degrees_of_freedom)
             )
 
         expected_frequencies = getattr(result_value, "expected_freq", None)
         if expected_frequencies is not None:
             items.append(
-                _make_result_item(
-                    "Expected frequencies",
-                    expected_frequencies,
-                    definition,
-                    operand_names,
-                )
+                make_item("Expected frequencies", expected_frequencies)
             )
 
         return items
@@ -334,9 +362,7 @@ def _result_items(
             ],
         )
         return [
-            _make_result_item(
-                "Frequency Distribution", table, definition, operand_names
-            )
+            make_item("Frequency Distribution", table)
         ]
 
     if operation_id.startswith("grouped_"):
@@ -355,21 +381,14 @@ def _result_items(
             for group, row in zip(groups, values)
         ]
         return [
-            _make_result_item(
-                "Grouped Results",
-                Table(columns=columns, rows=rows),
-                definition,
-                operand_names,
-            )
+            make_item("Grouped Results", Table(columns=columns, rows=rows))
         ]
 
     if isinstance(result_value, tuple):
         # Explain interval tuples as one result; other tuples represent distinct outputs.
         if operation_id in {"confidence_interval", "proportion_confidence_interval"}:
             return [
-                _make_result_item(
-                    "Confidence Interval", list(result_value), definition, operand_names
-                )
+                make_item("Confidence Interval", list(result_value))
             ]
 
         labels = _DECOMPOSITION_LABELS.get(operation_id)
@@ -379,11 +398,9 @@ def _result_items(
             )
 
         return [
-            _make_result_item(
+            make_item(
                 labels[index] if index < len(labels) else f"Result {index + 1}",
                 item,
-                definition,
-                operand_names,
             )
             for index, item in enumerate(result_value)
         ]
@@ -401,7 +418,7 @@ def _result_items(
         result_value = "Yes" if result_value else "No"
 
     return [
-        _make_result_item(definition.name, result_value, definition, operand_names)
+        make_item(definition.name, result_value)
     ]
 
 
@@ -414,13 +431,20 @@ def _make_result_item(
     value: Any,
     definition: OperationDefinition,
     operand_names: list[str | int | float],
+    matrix_descriptions: list[str],
 ) -> OperationResultItem:
     # Normalize the value first so the API type matches the JSON-ready representation.
     result_type, normalized_value = _normalize_value(value)
     return OperationResultItem(
         type=result_type,
         label=label,
-        interpretation=_interpret_result(label, definition, operand_names),
+        interpretation=_interpret_result(
+            label,
+            definition,
+            operand_names,
+            matrix_descriptions,
+            value,
+        ),
         value=normalized_value,
         recommended_visual=_recommended_visual(definition.id, result_type),
     )
@@ -430,8 +454,10 @@ def _interpret_result(
     label: str,
     definition: OperationDefinition,
     operand_names: list[str | int | float],
+    matrix_descriptions: list[str],
+    value: Any,
 ) -> str:
-    # Give common descriptive statistics concise, direct interpretations.
+    # Keep common descriptive-statistic interpretations short and specific.
     descriptive_meanings = {
         "mean": "arithmetic mean",
         "median": "median",
@@ -452,19 +478,235 @@ def _interpret_result(
     if meaning is not None:
         return f"The {meaning} of {source}."
 
-    if label == "Test statistic":
-        return (
-            f"The test statistic calculated by {definition.name} using {source}."
+    if definition.id.startswith("aggregate_"):
+        aggregate_meanings = {
+            "aggregate_sum": "sum",
+            "aggregate_product": "product",
+            "aggregate_count": "number of non-missing observations",
+            "aggregate_count_distinct": "number of distinct non-missing values",
+            "aggregate_mean": "arithmetic mean",
+            "aggregate_min": "minimum value",
+            "aggregate_max": "maximum value",
+            "aggregate_median": "median",
+        }
+        aggregate_meaning = aggregate_meanings.get(definition.id, "aggregate")
+        return f"The {aggregate_meaning} of {source}."
+
+    if definition.id.startswith("grouped_"):
+        grouping_variable = (
+            str(operand_names[0])
+            if operand_names
+            else "the selected group"
         )
+        target_names = _join_operand_names(operand_names[1:])
+        grouped_meanings = {
+            "grouped_sum": "sum",
+            "grouped_product": "product",
+            "grouped_count": "count of non-missing values",
+            "grouped_count_distinct": "count of distinct values",
+            "grouped_mean": "arithmetic mean",
+            "grouped_min": "minimum value",
+            "grouped_max": "maximum value",
+            "grouped_median": "median",
+        }
+        grouped_meaning = grouped_meanings.get(definition.id, "summary")
+        if definition.id in {"grouped_count", "grouped_count_distinct"}:
+            return (
+                f"The {grouped_meaning} for {target_names} within each "
+                f"{grouping_variable} group."
+            )
+        return (
+            f"The {grouped_meaning} of {target_names} within each "
+            f"{grouping_variable} group."
+        )
+
+    if definition.id == "vector_add":
+        return f"The vector sum of {source}."
+
+    if definition.id == "vector_subtract":
+        return f"The component-wise difference between {source}."
+
+    if definition.id == "scalar_multiply":
+        vector = str(operand_names[0]) if operand_names else "the vector"
+        scalar = str(operand_names[1]) if len(operand_names) > 1 else "the scalar"
+        return f"The vector formed by multiplying {vector} by {scalar}."
+
+    if definition.id == "vector_magnitude":
+        vector = str(operand_names[0]) if operand_names else "the selected vector"
+        return f"The Euclidean magnitude of {vector}."
+
+    if definition.id == "vector_normalize":
+        vector = str(operand_names[0]) if operand_names else "the selected vector"
+        return f"The unit-length version of {vector}, pointing in the same direction."
+
+    if definition.id == "dot_product":
+        return f"The dot product of {source}."
+
+    if definition.id == "cross_product":
+        return f"The cross product of {source}."
+
+    if definition.id == "vector_angle":
+        return f"The angle between {source}, measured in radians."
+
+    if definition.id == "vector_projection":
+        if len(operand_names) >= 2:
+            return (
+                f"The projection of {operand_names[0]} onto the direction of "
+                f"{operand_names[1]}."
+            )
+        return f"The projection of {source}."
+
+    if definition.id == "vector_distance":
+        return f"The Euclidean distance between {source}."
+
+    if definition.id == "matrix_multiply":
+        output_shape = _matrix_dimensions(value)
+        output = f"{output_shape} matrix" if output_shape else "matrix"
+        if len(matrix_descriptions) >= 2:
+            return (
+                f"The {output} produced by multiplying matrices "
+                f"{matrix_descriptions[0]} and {matrix_descriptions[1]}."
+            )
+        return f"The {output} produced by multiplying {source}."
+
+    if definition.id == "matrix_add":
+        output_shape = _matrix_dimensions(value)
+        output = f"{output_shape} matrix" if output_shape else "matrix"
+        if len(matrix_descriptions) >= 2:
+            return (
+                f"The {output} formed by adding matrices "
+                f"{matrix_descriptions[0]} and {matrix_descriptions[1]}."
+            )
+        return f"The {output} formed by adding {source}."
+
+    if definition.id == "matrix_subtract":
+        output_shape = _matrix_dimensions(value)
+        output = f"{output_shape} matrix" if output_shape else "matrix"
+        if len(matrix_descriptions) >= 2:
+            return (
+                f"The {output} formed by subtracting matrix "
+                f"{matrix_descriptions[1]} from matrix {matrix_descriptions[0]}."
+            )
+        return f"The {output} formed by subtracting the second matrix from the first."
+
+    if definition.id == "matrix_scalar_multiply":
+        output_shape = _matrix_dimensions(value)
+        output = f"{output_shape} matrix" if output_shape else "matrix"
+        matrix = matrix_descriptions[0] if matrix_descriptions else source
+        scalar = str(operand_names[1]) if len(operand_names) > 1 else "the scalar"
+        return f"The {output} formed by multiplying matrix {matrix} by {scalar}."
+
+    if definition.id in {
+        "determinant",
+        "matrix_trace",
+        "matrix_rank",
+        "matrix_norm_frobenius",
+    }:
+        matrix = matrix_descriptions[0] if matrix_descriptions else source
+        descriptions = {
+            "determinant": "determinant",
+            "matrix_trace": "trace",
+            "matrix_rank": "rank",
+            "matrix_norm_frobenius": "Frobenius norm",
+        }
+        return f"The {descriptions[definition.id]} of matrix {matrix}."
+
+    if definition.id == "matrix_inverse":
+        matrix = matrix_descriptions[0] if matrix_descriptions else source
+        output_shape = _matrix_dimensions(value)
+        shape = f"{output_shape} " if output_shape else ""
+        return f"The {shape}inverse of matrix {matrix}."
+
+    if definition.id in {"covariance_matrix", "correlation_matrix", "partial_correlation"}:
+        kind = {
+            "covariance_matrix": "covariance",
+            "correlation_matrix": "correlation",
+            "partial_correlation": "partial-correlation",
+        }[definition.id]
+        output_shape = _matrix_dimensions(value)
+        shape = f"{output_shape} " if output_shape else ""
+        return f"The {shape}{kind} matrix for {source}."
+
+    if definition.id == "principal_component_analysis":
+        output_shape = _matrix_dimensions(value)
+        shape = f"{output_shape} " if output_shape else ""
+        variables = _join_operand_names(operand_names[:-1])
+        return (
+            f"The {shape}matrix of principal-component scores for observations "
+            f"described by {variables}."
+        )
+
+    if definition.id == "standardize_columns":
+        output_shape = _matrix_dimensions(value)
+        shape = f"{output_shape} " if output_shape else ""
+        return f"The {shape}matrix of standardized values for {source}."
+
+    if definition.id == "apply_linear_transformation" and len(operand_names) >= 2:
+        matrix = (
+            matrix_descriptions[0]
+            if matrix_descriptions
+            else str(operand_names[0])
+        )
+        return (
+            f"The transformed vector obtained by applying matrix {matrix} to "
+            f"vector {operand_names[1]}."
+        )
+
+    if definition.id == "compose_transformations" and len(matrix_descriptions) >= 2:
+        return (
+            f"The composite transformation matrix formed by applying "
+            f"{matrix_descriptions[0]} and then {matrix_descriptions[1]}."
+        )
+
+    if definition.id == "identity_transformation":
+        vector = str(operand_names[0]) if operand_names else "the selected vector"
+        return f"{vector} unchanged by the identity transformation."
+
+    if definition.id == "rotation_transformation" and operand_names:
+        angle = operand_names[1] if len(operand_names) > 1 else "the selected angle"
+        return f"The vector {operand_names[0]} rotated by {angle} radians."
+
+    if definition.id == "reflection_transformation" and len(operand_names) >= 2:
+        return (
+            f"The reflection of vector {operand_names[1]} across the subspace "
+            f"defined by {operand_names[0]}."
+        )
+
+    if definition.id == "scaling_transformation" and len(operand_names) >= 2:
+        return (
+            f"The vector {operand_names[1]} scaled by the factors in "
+            f"{operand_names[0]}."
+        )
+
+    if definition.id.startswith("rolling_"):
+        operation = definition.name.removeprefix("Rolling ").lower()
+        variable = str(operand_names[0]) if operand_names else "the selected variable"
+        window = operand_names[1] if len(operand_names) > 1 else "the selected size"
+        return (
+            f"The rolling {operation} of {variable} over consecutive "
+            f"{window}-observation windows."
+        )
+
+    if definition.id.startswith("cumulative_"):
+        operation = definition.name.removeprefix("Cumulative ").lower()
+        variable = str(operand_names[0]) if operand_names else "the selected variable"
+        return f"The cumulative {operation} of {variable} through the observations."
+
+    if label == "Correlation coefficient":
+        method = definition.name.lower().replace(" correlation", "").title()
+        return f"The {method} correlation coefficient between {source}."
+
+    if label == "Test statistic":
+        return f"The test statistic for the {definition.name.lower()} using {source}."
 
     if label == "P-value":
         return (
             f"The probability, assuming the null hypothesis, of observing a result "
-            f"at least as extreme as this one for {definition.name}."
+            f"at least as extreme as this one for the {definition.name.lower()}."
         )
 
     if label == "Degrees of freedom":
-        return f"The degrees of freedom associated with {definition.name}."
+        return f"The degrees of freedom for the {definition.name.lower()}."
 
     if label == "Expected frequencies":
         return (
@@ -475,45 +717,60 @@ def _interpret_result(
     if definition.id == "confidence_interval":
         variable = operand_names[0] if operand_names else "the selected variable"
         if len(operand_names) > 1:
+            confidence_level = _confidence_level_text(operand_names[1])
             return (
-                f"The lower and upper bounds of the estimated population mean for "
-                f"{variable} at confidence level {operand_names[1]}."
+                f"The lower and upper bounds for the population mean of {variable} "
+                f"at a {confidence_level} confidence level."
             )
-        return (
-            f"The lower and upper bounds of the estimated population mean for "
-            f"{variable}."
-        )
+        return f"The lower and upper bounds for the population mean of {variable}."
 
     if definition.id == "proportion_confidence_interval":
+        confidence_level = (
+            _confidence_level_text(operand_names[2])
+            if len(operand_names) > 2
+            else "the requested"
+        )
         return (
-            "The lower and upper Wilson score bounds for the estimated population "
-            "proportion."
+            f"The lower and upper Wilson score bounds for the population proportion "
+            f"at a {confidence_level} confidence level."
         )
 
     if definition.id == "quantile" and len(operand_names) > 1:
-        return f"The value at percentile {operand_names[1]} of {operand_names[0]}."
+        return f"The {operand_names[1]} quantile of {operand_names[0]}."
 
     if definition.id == "frequency_distribution":
         return f"The count of each observed category in {source}."
 
-    if definition.id.startswith("grouped_"):
-        grouping_variable = (
-            operand_names[0]
-            if operand_names
-            else "the selected grouping variable"
-        )
-        return (
-            f"The {definition.name.lower()} results calculated separately for "
-            f"each group in {grouping_variable}."
-        )
+    if definition.id == "system_solution_count":
+        return f"The system has {str(value).lower()}."
 
     if definition.id in _DECOMPOSITION_LABELS:
-        return (
-            f"The {label.lower()} component produced by the {definition.name} "
-            f"of {source}."
+        result_name = (
+            label[0] + label[1:].lower()
+            if label.split()[0].isupper()
+            else label.lower()
         )
+        return f"The {result_name} from the {definition.name.lower()} of {source}."
 
-    return f"The {label.lower()} produced by {definition.name} using {source}."
+    if definition.id.startswith(("rolling_", "cumulative_", "moving_")):
+        return f"The {label.lower()} calculated across observations of {source}."
+
+    if definition.domain.value == "linear_algebra":
+        output_shape = _matrix_dimensions(value)
+        if output_shape:
+            return (
+                f"The {output_shape} matrix resulting from {definition.name.lower()} "
+                f"of {source}."
+            )
+        return f"The {label.lower()} calculated from {source}."
+
+    if definition.domain.value == "aggregation":
+        return f"The {label.lower()} for {source}."
+
+    if definition.domain.value == "statistics":
+        return f"The {label.lower()} for {source}."
+
+    return f"The {label.lower()} calculated from {source}."
 
 
 def _join_operand_names(operand_names: list[str | int | float]) -> str:
@@ -526,6 +783,47 @@ def _join_operand_names(operand_names: list[str | int | float]) -> str:
     if len(names) == 2:
         return f"{names[0]} and {names[1]}"
     return f"{', '.join(names[:-1])}, and {names[-1]}"
+
+
+def _matrix_operand_descriptions(
+    request_operands: list[OperationRequestOperand],
+    resolved_operands: list[Any],
+    operand_names: list[str | int | float],
+) -> list[str]:
+    # Keep matrix dimensions aligned with the matrix names from the request.
+    descriptions = []
+    for operand, value, name in zip(
+        request_operands,
+        resolved_operands,
+        operand_names,
+    ):
+        if operand.type != "matrix":
+            continue
+
+        dimensions = _matrix_dimensions(value)
+        descriptions.append(f"{name} ({dimensions})" if dimensions else str(name))
+
+    return descriptions
+
+
+def _matrix_dimensions(value: Any) -> str | None:
+    # Include dimensions only for actual two-dimensional values.
+    try:
+        shape = np.asarray(value).shape
+    except (TypeError, ValueError):
+        return None
+
+    if len(shape) != 2:
+        return None
+
+    return f"{shape[0]}×{shape[1]}"
+
+
+def _confidence_level_text(value: str | int | float) -> str:
+    # Present proportions such as 0.95 in the more familiar percentage form.
+    if isinstance(value, (int, float)) and 0 < value < 1:
+        return f"{value * 100:g}%"
+    return str(value)
 
 
 

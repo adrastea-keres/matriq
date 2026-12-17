@@ -1,8 +1,6 @@
-.modal .modal-content {
-    &:has(> .add-operation-form) {
-        box-sizing: border-box;
-        max-height: 80vh;
-    }
+.modal .modal-content.add-operation-modal-content {
+    box-sizing: border-box;
+    max-height: 80vh;
 
     .add-operation-form {
         min-height: 0;

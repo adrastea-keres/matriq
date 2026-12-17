@@ -2,7 +2,7 @@ import "./Banner.css";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import type {IconDefinition} from "@fortawesome/free-regular-svg-icons";
 
-type BannerType = 'info' | 'success' | 'error';
+type BannerType = 'info' | 'success' | 'error' | 'interpretation';
 type BannerSize = 'small';
 
 interface IBanner extends React.ComponentPropsWithoutRef<"div"> {
@@ -34,6 +34,9 @@ function getBannerClassName(
             break;
         case "error":
             buttonClassName += " banner-error";
+            break;
+        case "interpretation":
+            buttonClassName += " banner-interpretation";
             break;
     }
 

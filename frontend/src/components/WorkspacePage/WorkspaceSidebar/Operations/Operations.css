@@ -1,31 +1,7 @@
-.operations .section-body .operation-result {
-    display: flex;
-    justify-content: stretch;
-    align-items: center;
-    gap: 1rem;
-
-    .operation-result-delete {
-        border: none;
-        cursor: pointer;
-        background-color: var(--primary);
-        padding: 0.25rem;
-        aspect-ratio: 1/1;
-        border-radius: 50%;
-
-        &:hover, &:focus {
-            background-color: var(--primary-s1);
-        }
-    }
-
-    .operation-result-body {
-        display: flex;
-        flex-direction: column;
-        align-items: start;
-        flex-grow: 1;
-        min-width: 0;
-
-        .operation-result-details-top,
-        .operation-result-details-bottom {
+.operations {
+    .operation-body {
+        .operation-details-top,
+        .operation-details-bottom {
             display: flex;
             justify-content: flex-start;
             align-items: center;
@@ -35,10 +11,10 @@
             font-size: inherit;
         }
 
-        .operation-result-details-top {
+        .operation-details-top {
             flex-wrap: wrap;
 
-            .operation-result-name {
+            .operation-name {
                 overflow: hidden;
                 min-width: 0;
                 font-weight: var(--font-semibold);
@@ -46,15 +22,15 @@
                 white-space: nowrap;
             }
 
-            .operation-result-domain,
-            .operation-result-category,
-            .operation-result-count {
+            .operation-domain,
+            .operation-category,
+            .operation-count {
                 flex-shrink: 0;
                 font-size: var(--font-size-0_50);
             }
         }
 
-        .operation-result-details-bottom {
+        .operation-details-bottom {
             display: block;
             overflow: hidden;
             max-width: 100%;
@@ -64,9 +40,4 @@
         }
     }
 
-    &:not(:last-of-type) {
-        padding-bottom: 1rem;
-        margin-bottom: 1rem;
-        border-bottom: 1px solid oklch(from var(--primary-inverse) l c h / 25%);
-    }
 }

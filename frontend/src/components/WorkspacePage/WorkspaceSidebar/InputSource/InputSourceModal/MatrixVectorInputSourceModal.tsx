@@ -15,18 +15,35 @@ import {Form, FormSubmit} from "../../../../utils/Form/Form.tsx";
 import {useCreateMatrix} from "../../../../../hooks/use-matrices.ts";
 import {useWorkspaceSidebarStore} from "../../../../../stores/workspaceSidebarStore.ts";
 import {useCreateVector} from "../../../../../hooks/use-vectors.ts";
-import {Button} from "../../../../utils/Button/Button.tsx";
 import Banner from "../../../../utils/Banner/Banner.tsx";
+import {ButtonGroup, ButtonGroupItem} from "../../../../utils/ButtonGroup/ButtonGroup.tsx";
+import {FormField} from "../../../../utils/Form/FormField.tsx";
+import {TextArea, TextBox} from "../../../../utils/Input/Input.tsx";
 
 
 interface IInputSourceModal {
     onClose: () => void;
 }
 
+function parseCommaSeparatedNumbers(input: string): number[] | null {
+    const values = input.split(",").map((value) => value.trim());
+    const numberPattern = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
+
+    if (values.some((value) => !numberPattern.test(value))) return null;
+
+    const numbers = values.map(Number);
+    return numbers.every(Number.isFinite) ? numbers : null;
+}
+
 export default function MatrixVectorInputSourceModal({onClose}: IInputSourceModal) {
+    // Form state
     const [values, setValues] = useState("");
     const [name, setName] = useState("");
+    const [formError, setFormError] = useState<string | null>(null);
 
+
+
+    // State management logic for matrix/vector selection.
     const currentMatrixVector = useWorkspaceSidebarStore(
         (state) => state.currentMatrixVector,
     );
@@ -35,13 +52,51 @@ export default function MatrixVectorInputSourceModal({onClose}: IInputSourceModa
         (state) => state.setCurrentMatrixVector,
     );
 
+
+    // Matrix/vector creation logic
     const createMatrixMutation = useCreateMatrix();
     const createVectorMutation = useCreateVector();
 
-    function handleSubmit(e: React.MouseEvent<HTMLButtonElement, MouseEvent>) {
+    function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
         e.preventDefault();
+        setFormError(null);
 
-        if (!name.trim()) return;
+        if (!name.trim()) {
+            setFormError(`Enter a name for this ${currentMatrixVector}.`);
+            return;
+        }
+
+        const trimmedValues = values.trim();
+
+        if (!trimmedValues) {
+            setFormError(`Enter values for this ${currentMatrixVector}.`);
+            return;
+        }
+
+        if (currentMatrixVector === "vector") {
+            if (!parseCommaSeparatedNumbers(trimmedValues)) {
+                setFormError("Enter finite numbers separated by commas for the vector.");
+                return;
+            }
+        } else {
+            const rows = trimmedValues
+                .split(/\r?\n/)
+                .map(parseCommaSeparatedNumbers);
+
+            if (rows.some((row) => row === null)) {
+                setFormError(
+                    "Enter finite numbers separated by commas, with each matrix row on a new line.",
+                );
+                return;
+            }
+
+            const columnCount = rows[0]?.length;
+
+            if (rows.some((row) => row?.length !== columnCount)) {
+                setFormError("Make sure every matrix row has the same number of values.");
+                return;
+            }
+        }
 
         const mutation =
             currentMatrixVector === 'matrix'
@@ -65,80 +120,99 @@ export default function MatrixVectorInputSourceModal({onClose}: IInputSourceModa
 
 
     return <Modal
-        header={`Define ${currentMatrixVector === 'matrix' ? "Matrix" : "Vector"}`}
+        header={`Create ${currentMatrixVector === 'matrix' ? "matrix" : "vector"}`}
         subHeader={currentMatrixVector === 'matrix'
-            ? "Create a matrix for operations; ensure inputted values are comma-separated and separated into lines."
-            : "Create a vector for operations; ensure inputted values are comma-separated."
+            ? "Enter numeric values separated by commas, with each row on a new line."
+            : "Enter numeric values separated by commas."
         }
         onClose={onClose}
     >
-        <Form>
-            <div className="button-group">
-                <Button
-                    className={
-                        `button-group-item
-                        ${currentMatrixVector === 'matrix' ? 'active' : ''}`
-                    }
-                    onClick={(e) => {
-                        e.preventDefault();
-                        setCurrentMatrixVector('matrix');
-                    }}
-                >
-                    <FontAwesomeIcon className="button-group-item-icon" icon={faMatrix} />
-                    Matrix
-                </Button>
+        <Form onSubmit={handleSubmit}>
+            <FormField label="Resource type:">
+                <ButtonGroup>
+                    <ButtonGroupItem
+                        active={currentMatrixVector === 'matrix'}
+                        onClick={() => {
+                            setCurrentMatrixVector('matrix');
+                            setFormError(null);
+                        }}
+                    >
+                        <FontAwesomeIcon className="button-group-item-icon" icon={faMatrix} />
+                        Matrix
+                    </ButtonGroupItem>
 
-                <Button
-                    className={
-                        `button-group-item
-                        ${currentMatrixVector === 'vector' ? 'active' : ''}`
-                    }
-                    onClick={(e) => {
-                        e.preventDefault();
-                        setCurrentMatrixVector('vector');
-                    }}
-                >
-                    <FontAwesomeIcon className="button-group-item-icon" icon={faArrowTrendUp} />
-                    Vector
-                </Button>
-            </div>
+                    <ButtonGroupItem
+                        active={currentMatrixVector === 'vector'}
+                        onClick={() => {
+                            setCurrentMatrixVector('vector');
+                            setFormError(null);
+                        }}
+                    >
+                        <FontAwesomeIcon className="button-group-item-icon" icon={faArrowTrendUp} />
+                        Vector
+                    </ButtonGroupItem>
+                </ButtonGroup>
+            </FormField>
 
             <div className="input-group">
-                <div className="input-item">
-                    <label htmlFor="name">
-                        {currentMatrixVector === 'matrix' ? 'Matrix ' : 'Vector '}
-                        name:
-                    </label>
-                    <input
-                        className="input-textbox"
+                <FormField
+                    htmlFor="name"
+                    label={`${
+                        currentMatrixVector === 'matrix'
+                            ? "Matrix"
+                            : "Vector"
+                    } name:`}
+                >
+
+                    <TextBox
                         type="text"
                         id="name"
-                        placeholder="Name"
+                        placeholder={currentMatrixVector === 'matrix'
+                            ? "e.g. Covariance matrix"
+                            : "e.g. Feature vector"
+                        }
                         required
                         value={name}
-                        onChange={(e) =>
-                            setName(e.target.value)
-                        }
+                        onChange={(e) => {
+                            setName(e.target.value);
+                            setFormError(null);
+                        }}
                     />
-                </div>
 
-                <div className="input-item">
-                    <label htmlFor="values">Enter values (comma-separated):</label>
-                    <textarea
-                        className="input-textarea"
+                </FormField>
+
+                <FormField
+                    htmlFor="values"
+                    label={
+                        currentMatrixVector === 'matrix'
+                            ? "Matrix values:"
+                            : "Vector values:"
+                    }
+                >
+
+                    <TextArea
                         id="values"
-                        placeholder="1, 2, 3, ..."
-                        value={values}
-                        onChange={(e) =>
-                            setValues(e.target.value)
+                        placeholder={
+                            currentMatrixVector === 'matrix'
+                                ? "1, 2, 3\n4, 5, 6"
+                                : "1, 2, 3"
                         }
+                        value={values}
+                        onChange={(e) => {
+                            setValues(e.target.value);
+                            setFormError(null);
+                        }}
                     />
-                </div>
+
+                </FormField>
             </div>
 
             <FormSubmit
-                disabled={!name.trim() || createMatrixMutation.isPending || createVectorMutation.isPending}
-                onClick={handleSubmit}
+                disabled={
+                    !name.trim()
+                    || createMatrixMutation.isPending
+                    || createVectorMutation.isPending
+                }
             >
                 <span className="button-icon">
                     <FontAwesomeIcon icon={faCirclePlus} />
@@ -148,12 +222,21 @@ export default function MatrixVectorInputSourceModal({onClose}: IInputSourceModa
                     {
                         createMatrixMutation.isPending || createVectorMutation.isPending
                             ? "Creating..."
-                            : "Create"
+                            : `Create ${currentMatrixVector}`
                     }
                 </span>
 
             </FormSubmit>
         </Form>
+
+        {formError && (
+            <Banner
+                bannerType="error"
+                bannerSize="small"
+                icon={faCircleExclamation}
+                text={formError}
+            />
+        )}
 
         {currentMatrixVector === 'matrix' ? (
             <>
@@ -162,7 +245,7 @@ export default function MatrixVectorInputSourceModal({onClose}: IInputSourceModa
                         bannerType="success"
                         bannerSize="small"
                         icon={faCircleCheck}
-                        text="Matrix creation successful!"
+                        text="Matrix created successfully."
                     />
                 )}
 
@@ -171,8 +254,7 @@ export default function MatrixVectorInputSourceModal({onClose}: IInputSourceModa
                         bannerType="error"
                         bannerSize="small"
                         icon={faCircleExclamation}
-                        text={`${createMatrixMutation.error.message} or failed to parse matrix
-                        (only commas, spaces, and numerical characters are allowed; ensure rows are separated by line)`}
+                        text="Matrix creation failed. Check that values are numeric, comma-separated, and each row is on a new line."
                     />
                 )}
             </>
@@ -183,7 +265,7 @@ export default function MatrixVectorInputSourceModal({onClose}: IInputSourceModa
                         bannerType="success"
                         bannerSize="small"
                         icon={faCircleCheck}
-                        text="Vector creation successful!"
+                        text="Vector created successfully."
                     />
                 )}
 
@@ -192,8 +274,7 @@ export default function MatrixVectorInputSourceModal({onClose}: IInputSourceModa
                         bannerType="error"
                         bannerSize="small"
                         icon={faCircleExclamation}
-                        text={`${createVectorMutation.error.message} or failed to parse vector
-                        (only commas, spaces, and numerical characters are allowed; ensure no trailing commas)`}
+                        text="Vector creation failed. Check that values are numeric and comma-separated, then try again."
                     />
                 )}
             </>

@@ -1,6 +1,7 @@
 import "./AboutFooter.css";
 import {faAt, faLocationDot, faPhone} from "@fortawesome/free-solid-svg-icons";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
+import {Badge} from "../../utils/Badge/Badge.tsx";
 
 export default function AboutFooter() {
     return <footer className="about-footer">
@@ -25,7 +26,7 @@ export default function AboutFooter() {
         </header>
 
         <section className="footer-body">
-            <span className="badge badge-accent">Contact us:</span>
+            <Badge variant="accent">Contact us:</Badge>
 
             <div className="footer-contact">
                 <FontAwesomeIcon className="footer-contact-icon" icon={faAt} />

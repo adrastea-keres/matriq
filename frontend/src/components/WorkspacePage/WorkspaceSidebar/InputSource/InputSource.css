@@ -1,4 +1,7 @@
 .input-source {
+    .section-body {
+        gap: 1rem;
+    }
     .input-source-upload-group {
         display: flex;
         flex-direction: column;

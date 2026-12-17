@@ -5,7 +5,8 @@ import {
     faSquareRootVariable,
 } from "@fortawesome/free-solid-svg-icons";
 
-import {Button} from "../../../../utils/Button/Button.tsx";
+import {ButtonGroup, ButtonGroupItem} from "../../../../utils/ButtonGroup/ButtonGroup.tsx";
+import {FormField} from "../../../../utils/Form/FormField.tsx";
 import type {OperationDomainType} from "../../../../../stores/workspaceSidebarStore.ts";
 
 interface IOperationDomainSelect {
@@ -17,32 +18,31 @@ export default function OperationDomainSelect({
     value,
     onSelect,
 }: IOperationDomainSelect) {
-    return <div className="button-group">
-        <Button
-            type="button"
-            className={`button-group-item ${value === "statistics" ? "active" : ""}`}
-            onClick={() => onSelect("statistics")}
-        >
-            <FontAwesomeIcon className="button-group-item-icon" icon={faChartLine} />
-            Statistics
-        </Button>
+    return <FormField label="Domain">
+        <ButtonGroup>
+            <ButtonGroupItem
+                active={value === "statistics"}
+                onClick={() => onSelect("statistics")}
+            >
+                <FontAwesomeIcon className="button-group-item-icon" icon={faChartLine} />
+                Statistics
+            </ButtonGroupItem>
 
-        <Button
-            type="button"
-            className={`button-group-item ${value === "linear_algebra" ? "active" : ""}`}
-            onClick={() => onSelect("linear_algebra")}
-        >
-            <FontAwesomeIcon className="button-group-item-icon" icon={faSquareRootVariable} />
-            Linear Algebra
-        </Button>
+            <ButtonGroupItem
+                active={value === "linear_algebra"}
+                onClick={() => onSelect("linear_algebra")}
+            >
+                <FontAwesomeIcon className="button-group-item-icon" icon={faSquareRootVariable} />
+                Linear Algebra
+            </ButtonGroupItem>
 
-        <Button
-            type="button"
-            className={`button-group-item ${value === "aggregation" ? "active" : ""}`}
-            onClick={() => onSelect("aggregation")}
-        >
-            <FontAwesomeIcon className="button-group-item-icon" icon={faLayerGroup} />
-            Aggregation
-        </Button>
-    </div>;
+            <ButtonGroupItem
+                active={value === "aggregation"}
+                onClick={() => onSelect("aggregation")}
+            >
+                <FontAwesomeIcon className="button-group-item-icon" icon={faLayerGroup} />
+                Aggregation
+            </ButtonGroupItem>
+        </ButtonGroup>
+    </FormField>;
 }

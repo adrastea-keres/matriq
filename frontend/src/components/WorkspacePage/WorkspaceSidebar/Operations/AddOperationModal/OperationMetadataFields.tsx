@@ -5,6 +5,9 @@ import type {
     OperationDomainType,
 } from "../../../../../stores/workspaceSidebarStore.ts";
 import {operationCategories} from "./operationCategories.ts";
+import {toTitleCase} from "../../../../../utils.ts";
+import {FormField} from "../../../../utils/Form/FormField.tsx";
+import {TextBox} from "../../../../utils/Input/Input.tsx";
 
 interface IOperationDefinitionOption {
     operation_id: string;
@@ -25,13 +28,6 @@ interface IOperationMetadataFields {
     onDescriptionChange: (description: string) => void;
     onCategorySelect: (category: OperationCategoryType) => void;
     onOperationSelect: (operationId: string) => void;
-}
-
-function toTitleCase(value: string): string {
-    return value
-        .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
-        .replace(/[_-]+/g, " ")
-        .replace(/\b\w/g, (character) => character.toUpperCase());
 }
 
 export default function OperationMetadataFields({
@@ -64,55 +60,49 @@ export default function OperationMetadataFields({
 
     return <div className="input-group">
         <div className="input-group input-group-row">
-            <div className="input-item">
-                <label htmlFor="operation-name">Name:</label>
-                <input
+            <FormField htmlFor="operation-name" label="Operation name:">
+                <TextBox
                     id="operation-name"
-                    className="input-textbox"
-                    placeholder="Name"
+                    placeholder="e.g. Study results"
                     type="text"
                     required
                     value={name}
                     onChange={(event) => onNameChange(event.target.value)}
                 />
-            </div>
+            </FormField>
 
-            <div className="input-item">
-                <label htmlFor="operation-description">Description:</label>
-                <input
+            <FormField htmlFor="operation-description" label="Description:">
+                <TextBox
                     id="operation-description"
-                    className="input-textbox"
-                    placeholder="Description"
+                    placeholder="Briefly describe this operation"
                     type="text"
                     required
                     value={description}
                     onChange={(event) => onDescriptionChange(event.target.value)}
                 />
-            </div>
+            </FormField>
         </div>
 
         <div className="input-group input-group-row">
-            <div className="input-item">
-                <label>Category</label>
+            <FormField label="Category:">
                 <OperationInputSelect
                     options={categoryOptions}
                     value={category}
-                    placeholder="Select category"
+                    placeholder="Choose a category"
                     emptyMessage="No categories available"
                     onSelect={onCategorySelect}
                 />
-            </div>
+            </FormField>
 
-            <div className="input-item">
-                <label>Operation</label>
+            <FormField label="Operation:">
                 <OperationInputSelect
                     options={operationOptions}
                     value={operationDefinition}
-                    placeholder="Select operation"
+                    placeholder="Choose an operation"
                     emptyMessage={operationEmptyMessage}
                     onSelect={onOperationSelect}
                 />
-            </div>
+            </FormField>
         </div>
     </div>;
 }

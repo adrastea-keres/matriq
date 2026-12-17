@@ -7,6 +7,8 @@ import Modal from "../../../../utils/Modal/Modal.tsx";
 import {Form, FormSubmit} from "../../../../utils/Form/Form.tsx";
 import {useUploadDataset} from "../../../../../hooks/use-datasets.ts";
 import Banner from "../../../../utils/Banner/Banner.tsx";
+import {FormField} from "../../../../utils/Form/FormField.tsx";
+import {FileInput, TextBox} from "../../../../utils/Input/Input.tsx";
 
 
 interface IInputSourceModal {
@@ -23,12 +25,16 @@ function isValidFile(file: File) {
 }
 
 export default function DatasetInputSourceModal({onClose}: IInputSourceModal) {
+    // Form state
     const [file, setFile] = useState<File | null>(null);
     const [title, setTitle] = useState("");
+    const [fileError, setFileError] = useState<string | null>(null);
 
+
+    // Dataset upload logic
     const uploadDatasetMutation = useUploadDataset();
 
-    function handleSubmit(e: React.MouseEvent<HTMLButtonElement, MouseEvent>) {
+    function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
         e.preventDefault();
 
         if (!file || !title.trim()) return;
@@ -50,47 +56,53 @@ export default function DatasetInputSourceModal({onClose}: IInputSourceModal) {
 
 
     return <Modal
-        header="Upload Dataset File"
-        subHeader="Upload CSV files or Excel spreadsheets; ensure that they are tabular in shape."
+        header="Upload dataset"
+        subHeader="Choose a CSV or Excel file containing tabular data."
         onClose={onClose}
     >
-        <Form>
-            <input
-                type="file"
-                className="input-file"
-                accept=".csv,.xls,.xlsx"
-                onChange={(e) => {
-                    const selectedFile = e.target.files?.[0] ?? null;
-
-                    if (selectedFile && !isValidFile(selectedFile)) {
-                        setFile(null);
-                        return;
-                    }
-
-                    setFile(selectedFile);
-                }}
-            />
-
+        <Form onSubmit={handleSubmit}>
             <div className="input-group">
-                <div className="input-item">
-                    <label htmlFor="file-title">Title:</label>
-                    <input
-                        className="input-textbox"
+                <FormField htmlFor="dataset-file" label="Dataset file:">
+                    <FileInput
+                        id="dataset-file"
+                        accept=".csv,.xls,.xlsx"
+                        required
+                        onChange={(e) => {
+                            const selectedFile = e.target.files?.[0] ?? null;
+
+                            if (selectedFile && !isValidFile(selectedFile)) {
+                                e.target.value = "";
+                                setFile(null);
+                                setFileError("Choose a CSV or Excel file (.csv, .xls, or .xlsx).");
+                                return;
+                            }
+
+                            setFile(selectedFile);
+                            setFileError(null);
+                        }}
+                    />
+                </FormField>
+
+                <FormField htmlFor="file-title" label="Dataset title:">
+                    <TextBox
                         type="text"
                         id="file-title"
-                        placeholder="Title"
+                        placeholder="e.g. Study results"
                         required
                         value={title}
                         onChange={(e) =>
                             setTitle(e.target.value)
                         }
                     />
-                </div>
+                </FormField>
             </div>
 
             <FormSubmit
-                disabled={!file || !title.trim() || uploadDatasetMutation.isPending}
-                onClick={handleSubmit}
+                disabled={
+                    !file
+                    || !title.trim()
+                    || uploadDatasetMutation.isPending
+                }
             >
                 <span className="button-icon">
                     <FontAwesomeIcon icon={faCircleUp} />
@@ -100,7 +112,7 @@ export default function DatasetInputSourceModal({onClose}: IInputSourceModal) {
                     {
                         uploadDatasetMutation.isPending
                             ? "Uploading..."
-                            : "Upload"
+                            : "Upload dataset"
                     }
                 </span>
             </FormSubmit>
@@ -111,9 +123,18 @@ export default function DatasetInputSourceModal({onClose}: IInputSourceModal) {
                 bannerType="success"
                 bannerSize="small"
                 icon={faCircleCheck}
-                text="Upload successful!"
+                text="Dataset uploaded successfully."
             />
         }
+
+        {fileError && (
+            <Banner
+                bannerType="error"
+                bannerSize="small"
+                icon={faCircleExclamation}
+                text={fileError}
+            />
+        )}
 
 
 
@@ -122,7 +143,7 @@ export default function DatasetInputSourceModal({onClose}: IInputSourceModal) {
                 bannerType="error"
                 bannerSize="small"
                 icon={faCircleExclamation}
-                text={uploadDatasetMutation.error.message}
+                text="Dataset upload failed. Check your connection and file format, then try again."
             />
         )}
     </Modal>;

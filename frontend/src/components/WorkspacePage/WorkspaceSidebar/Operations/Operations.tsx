@@ -1,7 +1,7 @@
 import "./Operations.css";
 
-import {useState} from "react";
-import {faPlus, faXmark} from "@fortawesome/free-solid-svg-icons";
+import {useEffect} from "react";
+import {faPlus} from "@fortawesome/free-solid-svg-icons";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 
 import {
@@ -10,23 +10,38 @@ import {
 } from "../../../../hooks/use-operations.ts";
 
 import {Button} from "../../../utils/Button/Button.tsx";
+import {Badge} from "../../../utils/Badge/Badge.tsx";
+import SidebarListState from "../../../utils/SidebarListState/SidebarListState.tsx";
 import AddOperationModal from "./AddOperationModal/AddOperationModal.tsx";
-
-function formatOperationIdentifier(identifier: string) {
-    return identifier
-        .split(/[_-]+/)
-        .filter(Boolean)
-        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-        .join(" ");
-}
+import {toTitleCase} from "../../../../utils.ts";
+import {uiModalIds, useUIStore} from "../../../../stores/uiStore.ts";
+import ResourceRow from "../components/ResourceRow/ResourceRow.tsx";
+import WorkspaceSidebarSection from "../components/WorkspaceSidebarSection/WorkspaceSidebarSection.tsx";
+import {useDatasets} from "../../../../hooks/use-datasets.ts";
+import {useVectors} from "../../../../hooks/use-vectors.ts";
+import {useMatrices} from "../../../../hooks/use-matrices.ts";
 
 export default function Operations() {
-    const [isModalOpen, setIsModalOpen] = useState(false);
+    // State management logic for the "Add Operation" modal.
+    const isModalOpen = useUIStore(
+        (state) => state.openModals[uiModalIds.addOperation] ?? false,
+    );
+    const setModalOpen = useUIStore((state) => state.setModalOpen);
+
+    useEffect(() => () => {
+        setModalOpen(uiModalIds.addOperation, false);
+    }, [setModalOpen]);
+
+
+    // Used to display a summarized list of operations.
     const {
-        data: operationResults,
+        data: operations,
         isLoading,
         error,
-    } = useOperationResults();
+    } = useOperationResults(); // Operation is 1:1 correspondence with an operation result.
+
+
+    // Deletion logic for operations.
     const deleteOperationResultMutation = useDeleteOperationResult();
 
     function handleDelete(operationResultId: string) {
@@ -35,88 +50,94 @@ export default function Operations() {
         });
     }
 
-    return <>
-        <section className="workspace-sidebar-section operations">
-            <header className="section-header">
-                <div className="section-header-details">
-                    <h1>Operations</h1>
-                    <span className="section-header-count">
-                        {operationResults?.length ?? "0"}
-                    </span>
-                </div>
 
+    // Used to disable the "Add Operation" action if they don't exist.
+    const {activeDataset} = useDatasets();
+    const {data: vectors} = useVectors();
+    const {data: matrices} = useMatrices();
+    const variables = activeDataset?.metadata.variables ?? [];
+
+
+
+
+    return <>
+        <WorkspaceSidebarSection
+            className="operations"
+            title="Operations"
+            count={operations?.length ?? 0}
+            action={
                 <Button
                     className="section-action"
-                    onClick={() => setIsModalOpen(true)}
+                    title="Add operation"
+                    disabled={
+                        (!activeDataset || variables.length === 0)
+                        && vectors?.length === 0
+                        && matrices?.length === 0
+                    }
+                    onClick={() => setModalOpen(uiModalIds.addOperation, true)}
                 >
                     <FontAwesomeIcon icon={faPlus} />
                 </Button>
-            </header>
+            }
+        >
+            <SidebarListState
+                isLoading={isLoading}
+                error={error}
+                isEmpty={!operations || operations.length === 0}
 
-            <main className="section-body">
-                {isLoading ? (
-                    <div className="no-content">
-                        <h1>Loading operations...</h1>
-                        <p>Currently snooping around the backend...</p>
-                    </div>
-                ) : error ? (
-                    <div className="no-content">
-                        <h1>Something went wrong :(</h1>
-                        <p>{error.message}</p>
-                    </div>
-                ) : !operationResults || operationResults.length === 0 ? (
-                    <div className="no-content">
-                        <h1>No operations found</h1>
-                        <p>Please create an operation first.</p>
-                    </div>
-                ) : (
-                    operationResults.map((operationResult) => (
-                        <div
-                            key={operationResult.operation_result_id}
-                            className="operation-result"
-                        >
-                            <button
-                                type="button"
-                                className="operation-result-delete button-base"
-                                onClick={() => handleDelete(operationResult.operation_result_id)}
-                            >
-                                <FontAwesomeIcon icon={faXmark} />
-                            </button>
+                loadingTitle="Loading operations..."
+                loadingDescription="Currently snooping around the backend..."
 
-                            <div className="operation-result-body">
-                                <h1 className="operation-result-details-top">
-                                    <span className="operation-result-name">
-                                        {operationResult.name}
-                                    </span>
+                emptyTitle="No operations found"
+                emptyDescription="Please create an operation first."
+            >
+                {operations?.map((operation) => (
+                    <ResourceRow
+                        key={operation.operation_result_id}
+                        className="operation"
+                        bodyClassName="operation-body"
+                        onDelete={() => handleDelete(operation.operation_result_id)}
+                    >
+                        <h1 className="operation-details-top">
+                            <span className="operation-name">{operation.name}</span>
 
-                                    <span className="operation-result-domain badge badge-primary-s1">
-                                        {formatOperationIdentifier(operationResult.domain)}
-                                    </span>
+                            <Badge className="operation-domain" variant="primary-s1">
+                                {toTitleCase(operation.domain)}
+                            </Badge>
 
-                                    <span className="operation-result-category badge badge-primary-s1">
-                                        {formatOperationIdentifier(operationResult.category)}
-                                    </span>
+                            <Badge className="operation-category" variant="primary-s1">
+                                {toTitleCase(operation.category)}
+                            </Badge>
 
-                                    <span className="operation-result-count badge badge-primary-s1">
-                                        {operationResult.result_items.length} result{operationResult.result_items.length === 1 ? "" : "s"}
-                                    </span>
-                                </h1>
+                            <Badge className="operation-count" variant="primary-s1">
+                                {operation.result_items.length} result{
+                                    operation.result_items.length === 1
+                                        ? ""
+                                        : "s"
+                                }
+                            </Badge>
+                        </h1>
 
-                                <div className="operation-result-details-bottom">
-                                    {formatOperationIdentifier(operationResult.operation_id)}
-                                    {operationResult.operand_names.length > 0
-                                        ? ` • ${operationResult.operand_names.join(", ")}`
-                                        : ""}
-                                </div>
-                            </div>
+                        <div className="operation-details-bottom">
+                            {toTitleCase(operation.operation_id)}
+                            {
+                                operation.operand_names.length > 0
+                                    ? ` • ${operation.operand_names.join(", ")}`
+                                    : ""
+                            }
                         </div>
-                    ))
-                )}
-            </main>
-        </section>
+                    </ResourceRow>
+                ))}
+            </SidebarListState>
+        </WorkspaceSidebarSection>
 
         {isModalOpen && (
-            <AddOperationModal onClose={() => setIsModalOpen(false)} />
+            <AddOperationModal
+                onClose={() => setModalOpen(
+                    uiModalIds.addOperation,
+                    false
+                )}
+            />
         )}
     </>
 }

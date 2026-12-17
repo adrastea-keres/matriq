@@ -102,7 +102,8 @@ def evaluate_conditions(
 
 def retrieve_result_cache(
         dataset: Dataset,
-        conditions: list[FilterCondition]
+        conditions: list[FilterCondition],
+        excludes: bool,
 ):
     # Collect the IDs of all variables in the dataset.
     variable_ids = {
@@ -118,11 +119,19 @@ def retrieve_result_cache(
                 detail="Target dataset variable not found.",
             )
 
-    # Evaluate the conditions and return the matching observation indices.
-    return evaluate_conditions(
+    # Evaluate the conditions and start with the matching observation indices.
+    matching_indices = evaluate_conditions(
         dataset,
         conditions,
     )
+
+    if not excludes:
+        return matching_indices
+
+    # When exclusions are enabled, cache every observation that did not match.
+    included_mask = np.ones(dataset.metadata.observations, dtype=bool)
+    included_mask[matching_indices] = False
+    return np.flatnonzero(included_mask)
 
 
 
@@ -152,6 +161,7 @@ async def get_filters(
             dataset_id=dataset.id,
             filter_id=dataset_filter.id,
             name=dataset_filter.name,
+            excludes=dataset_filter.excludes,
             conditions=dataset_filter.conditions,
             metadata=dataset_filter.metadata,
         )
@@ -171,7 +181,11 @@ async def create_filter(
             detail="Dataset not found."
         )
 
-    result_cache = retrieve_result_cache(dataset, request.conditions)
+    result_cache = retrieve_result_cache(
+        dataset,
+        request.conditions,
+        request.excludes,
+    )
 
     dataset_filter_metadata = FilterMetadata(
         active=True,
@@ -181,6 +195,7 @@ async def create_filter(
 
     dataset_filter = DatasetFilter(
         name=request.name,
+        excludes=request.excludes,
         result_cache=result_cache,
         conditions=request.conditions,
         metadata=dataset_filter_metadata,
@@ -259,16 +274,6 @@ async def update_filter(
 
     if request.active is not None:
         dataset_filter.metadata.active = request.active
-
-    if request.conditions is not None:
-        dataset_filter.conditions = request.conditions
-        result_cache = retrieve_result_cache(dataset, dataset_filter.conditions)
-        dataset_filter.result_cache = result_cache
-
-        dataset_filter.metadata.observations_in = len(result_cache)
-        dataset_filter.metadata.observations_out = (
-            dataset.metadata.observations - len(result_cache)
-        )
 
     updated_dataset = update_dataset_filters(
         dataset=dataset,

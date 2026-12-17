@@ -1,0 +1,18 @@
+.resource-data-preview-trigger + .resource-data-preview-panel {
+    position: absolute;
+    left: calc(anchor(right) + 1rem);
+    top: anchor(top);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 0.5rem;
+    border: 1px solid oklch(from var(--primary-inverse) l c h / 25%);
+
+    background-color: var(--primary);
+    padding: 1rem;
+    isolation: isolate;
+    z-index: 999;
+}

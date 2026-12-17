@@ -21,11 +21,12 @@ from app.stores.resource_store import ResourceStore
 
 
 class StubDataset:
-    def __init__(self, data, filtered_data=None, variable_names=None):
+    def __init__(self, data, filtered_data=None, variable_names=None, filters=None):
         self.data = data
         self.filtered_data = data if filtered_data is None else filtered_data
         self.filter_calls = 0
         self.variable_names = variable_names or {}
+        self.filters = filters or []
 
     def apply_dataset_filters(self):
         self.filter_calls += 1
@@ -44,6 +45,16 @@ class OperationServiceTests(unittest.IsolatedAsyncioTestCase):
             {variable_id: np.array([1.0, 2.0, 100.0])},
             {variable_id: np.array([1.0, 2.0])},
             {variable_id: "Age"},
+            [
+                SimpleNamespace(
+                    name="Adults",
+                    metadata=SimpleNamespace(active=True),
+                ),
+                SimpleNamespace(
+                    name="Inactive filter",
+                    metadata=SimpleNamespace(active=False),
+                ),
+            ],
         )
         app_state = SimpleNamespace(
             dataset_store={dataset_id: dataset},
@@ -73,7 +84,9 @@ class OperationServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result.domain, OperationDomain.STATISTICS)
         self.assertEqual(result.category, StatisticalCategory.DESCRIPTIVE)
         self.assertEqual(result.operation_id, "mean")
+        self.assertEqual(result.operation_name, "Mean")
         self.assertEqual(result.operand_names, ["Age"])
+        self.assertEqual(result.filters_applied, ["Adults"])
         self.assertEqual(
             result.result_items[0].interpretation,
             "The arithmetic mean of Age.",
@@ -84,6 +97,45 @@ class OperationServiceTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertIs(results_store.get(result.id), result)
         self.assertEqual(dataset.filter_calls, 1)
+
+    async def test_matrix_multiplication_interpretation_includes_operand_and_result_shapes(self):
+        first_matrix_id = uuid4()
+        second_matrix_id = uuid4()
+        app_state = SimpleNamespace(
+            dataset_store={},
+            matrix_store={
+                first_matrix_id: SimpleNamespace(
+                    name="A",
+                    data=np.ones((4, 3)),
+                ),
+                second_matrix_id: SimpleNamespace(
+                    name="B",
+                    data=np.ones((3, 2)),
+                ),
+            },
+            vector_store={},
+        )
+        request = OperationRequest(
+            name="Product result",
+            description="Multiply two matrices",
+            domain=OperationDomain.LINEAR_ALGEBRA,
+            category=LinearAlgebraCategory.MATRIX,
+            operation_id="matrix_multiply",
+            operands=[
+                OperationRequestOperand(type="matrix", value=first_matrix_id),
+                OperationRequestOperand(type="matrix", value=second_matrix_id),
+            ],
+        )
+
+        response = await handle_operation(request, app_state, ResourceStore())
+
+        result = response.operation_result
+        self.assertEqual(result.operation_name, "Matrix Multiplication")
+        self.assertEqual(result.filters_applied, [])
+        self.assertEqual(
+            result.result_items[0].interpretation,
+            "The 4×2 matrix produced by multiplying matrices A (4×3) and B (3×2).",
+        )
 
     def test_operand_names_use_resource_names_and_preserve_scalar_values(self):
         dataset_id = uuid4()

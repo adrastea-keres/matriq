@@ -58,7 +58,9 @@ class OperationRegistryRouteTests(unittest.TestCase):
             domain="statistics",
             category="descriptive",
             operation_id="mean",
+            operation_name="Mean",
             operand_names=["Age"],
+            filters_applied=["Adults"],
             result_items=[
                 OperationResultItem(
                     type=OperationResultTypeName.SCALAR,
@@ -82,7 +84,9 @@ class OperationRegistryRouteTests(unittest.TestCase):
         self.assertEqual(result_json["domain"], "statistics")
         self.assertEqual(result_json["category"], "descriptive")
         self.assertEqual(result_json["operation_id"], "mean")
+        self.assertEqual(result_json["operation_name"], "Mean")
         self.assertEqual(result_json["operand_names"], ["Age"])
+        self.assertEqual(result_json["filters_applied"], ["Adults"])
         self.assertEqual(result_json["result_items"][0]["value"], 42.0)
 
         delete_response = self.client.delete(

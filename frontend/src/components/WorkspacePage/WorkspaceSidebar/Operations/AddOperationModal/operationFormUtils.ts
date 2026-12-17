@@ -7,6 +7,7 @@ import type {
     OperationCategoryType,
     OperationDomainType,
 } from "../../../../../stores/workspaceSidebarStore.ts";
+import {getMinimumOperandCount} from "../../../../../utils.ts";
 
 export type OperandInputType = "variable" | "vector" | "matrix" | "scalar";
 
@@ -43,10 +44,6 @@ export function getOperandInputType(type: string): OperandInputType | null {
     default:
         return null;
     }
-}
-
-function getMinimumOperandCount(operand: OperationDefinitionOperand): number {
-    return Math.max(0, operand.operand_min ?? 0);
 }
 
 export function createInitialOperandValues(
@@ -111,7 +108,10 @@ export function buildOperationRequest({
         const inputType = getOperandInputType(operand.type);
 
         if (inputType === null) {
-            return {request: null, error: `Unsupported operand type: ${operand.type}.`};
+            return {
+                request: null,
+                error: `This operation requires an unsupported input type (${operand.type}).`,
+            };
         }
 
         const minimum = getMinimumOperandCount(operand);
@@ -128,7 +128,7 @@ export function buildOperationRequest({
 
             if (rawValue.trim().length === 0) {
                 if (isRequired) {
-                    return {request: null, error: `${operand.label} is required.`};
+                    return {request: null, error: `Choose a value for ${operand.label}.`};
                 }
                 continue;
             }
@@ -138,7 +138,7 @@ export function buildOperationRequest({
                 const isExclusive = operand.value_exclusive === true;
 
                 if (!Number.isFinite(scalarValue)) {
-                    return {request: null, error: `${operand.label} must be a number.`};
+                    return {request: null, error: `Enter a number for ${operand.label}.`};
                 }
 
                 if (
@@ -175,7 +175,7 @@ export function buildOperationRequest({
                 if (!activeDatasetId) {
                     return {
                         request: null,
-                        error: "Select an active dataset to use variables.",
+                        error: "Choose an active dataset before selecting variable inputs.",
                     };
                 }
 

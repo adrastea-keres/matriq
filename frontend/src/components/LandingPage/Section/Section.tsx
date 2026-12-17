@@ -1,4 +1,5 @@
 import "./Section.css";
+import {Badge} from "../../utils/Badge/Badge.tsx";
 
 interface ISection {
     title: string;
@@ -15,9 +16,9 @@ export default function Section({
 }: ISection) {
     return <section className="section" id={id}>
         <header className="section-header">
-            <h3 className="section-header-label badge badge-accent">
+            <Badge as="h3" className="section-header-label" variant="accent">
                 {title}
-            </h3>
+            </Badge>
 
             <p className="section-header-description">
                 {description}

@@ -1,7 +1,9 @@
 import {
     getMatricesResponseSchema,
+    createMatrixRequestSchema,
     type CreateMatrixRequest,
     createMatrixResponseSchema,
+    deleteMatrixRequestSchema,
     type DeleteMatrixRequest,
 } from "../schemas/matrixSchemas.ts";
 
@@ -22,7 +24,7 @@ export const matrixService = {
 
 
     async createMatrix(request: CreateMatrixRequest) {
-        console.log(request);
+        const validatedRequest = createMatrixRequestSchema.parse(request);
 
         const response: Response = await fetch(`${API_URL}/matrices`, {
             method: "POST",
@@ -30,8 +32,8 @@ export const matrixService = {
                 "Content-Type": "application/json",
             },
             body: JSON.stringify({
-                name: request.name,
-                data: request.data,
+                name: validatedRequest.name,
+                data: validatedRequest.data,
             }),
         });
 
@@ -46,7 +48,8 @@ export const matrixService = {
 
 
     async deleteMatrix(request: DeleteMatrixRequest) {
-        const response: Response = await fetch(`${API_URL}/matrices/${request.matrix_id}`, {
+        const validatedRequest = deleteMatrixRequestSchema.parse(request);
+        const response: Response = await fetch(`${API_URL}/matrices/${validatedRequest.matrix_id}`, {
             method: "DELETE",
         });
 

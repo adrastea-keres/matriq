@@ -1,0 +1,98 @@
+.operation-result {
+    &, .operation-result-header, .operation-result-items {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        align-items: flex-start;
+    }
+
+    padding: 2rem;
+    background-color: var(--primary);
+    border-radius: 1rem;
+    position: relative;
+
+    & > * {
+        width: 100%;
+    }
+
+    .operation-result-delete {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        width: fit-content;
+        font-size: var(--font-size-1_00);
+
+        border: none;
+        cursor: pointer;
+        background-color: var(--primary);
+        padding: 0.5rem;
+        aspect-ratio: 1/1;
+        border-radius: 50%;
+
+        &:hover, &:focus {
+            background-color: var(--primary-s1);
+        }
+    }
+
+    .operation-result-header {
+        border-bottom: 1px solid oklch(from var(--primary-inverse) l c h / 50%);
+        padding-bottom: 1rem;
+        margin-bottom: 1rem;
+
+        .operation-result-operation {
+            font-size: var(--font-size-0_75);
+            font-weight: var(--font-semibold);
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.25rem;
+
+            margin-bottom: 0.5rem;
+
+            .badge {
+                padding: 0.25rem 0.5rem;
+                border-radius: 999rem;
+            }
+
+            .operation-result-operation-name {
+                background-color: oklch(from var(--accent) l c h / 50%);
+                color: var(--accent-s2);
+
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 0.25rem;
+
+                .circle {
+                    width: 0.5rem;
+                    aspect-ratio: 1/1;
+                    border-radius: 50%;
+                    background-color: var(--accent-s2);
+                }
+            }
+
+            .operation-result-domain,
+            .operation-result-category {
+                text-transform: uppercase;
+                opacity: 75%;
+                font-size: var(--font-size-0_50);
+            }
+        }
+
+        .operation-result-name {
+            font-size: var(--font-size-1_50);
+            font-weight: var(--font-semibold);
+        }
+
+        .operation-result-description {
+            font-size: var(--font-size-0_75);
+        }
+
+        .operation-result-operands,
+        .operation-result-filters-applied{
+            font-size: var(--font-size-0_75);
+            opacity: 50%;
+        }
+    }
+}

@@ -1,0 +1,63 @@
+.workspace-sidebar-section {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 1rem;
+
+    border-bottom: 1px solid var(--primary-inverse);
+    padding-bottom: 1rem;
+
+    .section-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        gap: 1rem;
+
+        h1 {
+            font-size: var(--font-size-1_25);
+            font-weight: var(--font-semibold);
+            margin: 0;
+        }
+
+        .section-header-count {
+            font-size: var(--font-size-0_75);
+            opacity: 50%;
+        }
+
+        .section-header-details {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .section-action {
+            cursor: pointer;
+            padding: 0.5rem;
+            aspect-ratio: 1/1;
+
+            border-radius: 999rem;
+            transition: background-color var(--transition-props);
+            background-color: var(--primary);
+
+            &:hover {
+                background-color: var(--primary-s1);
+            }
+        }
+    }
+
+    .section-body {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: stretch;
+        width: 100%;
+    }
+
+    &:last-of-type {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+}

@@ -1,9 +1,12 @@
 import {
     getDatasetsResponseSchema,
+    uploadDatasetRequestSchema,
     type UploadDatasetRequest,
     uploadDatasetResponseSchema,
+    updateDatasetVariableRequestSchema,
     type UpdateDatasetVariableRequest,
     updateDatasetVariableResponseSchema,
+    deleteDatasetRequestSchema,
     type DeleteDatasetRequest,
 } from "../schemas/datasetSchemas.ts";
 
@@ -24,9 +27,10 @@ export const datasetService = {
 
 
     async uploadDataset(request: UploadDatasetRequest) {
+        const validatedRequest = uploadDatasetRequestSchema.parse(request);
         const formData = new FormData();
-        formData.append("dataset_file", request.dataset_file);
-        formData.append("title", request.title);
+        formData.append("dataset_file", validatedRequest.dataset_file);
+        formData.append("title", validatedRequest.title);
 
         const response: Response = await fetch(`${API_URL}/datasets`, {
             method: "POST",
@@ -44,13 +48,14 @@ export const datasetService = {
 
 
     async updateDatasetVariable(request: UpdateDatasetVariableRequest) {
-        const response: Response = await fetch(`${API_URL}/datasets/${request.dataset_id}/variable/${request.variable_id}`, {
+        const validatedRequest = updateDatasetVariableRequestSchema.parse(request);
+        const response: Response = await fetch(`${API_URL}/datasets/${validatedRequest.dataset_id}/variable/${validatedRequest.variable_id}`, {
             method: "PATCH",
             headers: {
                 "Content-Type": "application/json",
             },
             body: JSON.stringify({
-                type: request.type,
+                type: validatedRequest.type,
             }),
         });
 
@@ -65,7 +70,8 @@ export const datasetService = {
 
 
     async deleteDataset(request: DeleteDatasetRequest) {
-        const response: Response = await fetch(`${API_URL}/datasets/${request.dataset_id}`, {
+        const validatedRequest = deleteDatasetRequestSchema.parse(request);
+        const response: Response = await fetch(`${API_URL}/datasets/${validatedRequest.dataset_id}`, {
             method: "DELETE",
         });
 

@@ -1,0 +1,24 @@
+.badge {
+    padding: 0 0.25rem;
+    border-radius: 0.5rem;
+
+    &.badge-accent {
+        color: var(--primary-inverse);
+        background-color: var(--accent);
+    }
+
+    &.badge-primary {
+        color: var(--primary-inverse);
+        background-color: var(--primary);
+    }
+
+    &.badge-primary-inverse {
+        color: var(--primary);
+        background-color: var(--primary-inverse);
+    }
+
+    &.badge-primary-s1 {
+        color: var(--primary-inverse);
+        background-color: var(--primary-s1);
+    }
+}

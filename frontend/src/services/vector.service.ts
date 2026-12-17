@@ -1,7 +1,9 @@
 import {
     getVectorsResponseSchema,
+    createVectorRequestSchema,
     type CreateVectorRequest,
     createVectorResponseSchema,
+    deleteVectorRequestSchema,
     type DeleteVectorRequest,
 } from "../schemas/vectorSchemas.ts";
 
@@ -22,14 +24,15 @@ export const vectorService = {
 
 
     async createVector(request: CreateVectorRequest) {
+        const validatedRequest = createVectorRequestSchema.parse(request);
         const response: Response = await fetch(`${API_URL}/vectors`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
             },
             body: JSON.stringify({
-                name: request.name,
-                data: request.data,
+                name: validatedRequest.name,
+                data: validatedRequest.data,
             }),
         });
 
@@ -44,7 +47,8 @@ export const vectorService = {
 
 
     async deleteVector(request: DeleteVectorRequest) {
-        const response: Response = await fetch(`${API_URL}/vectors/${request.vector_id}`, {
+        const validatedRequest = deleteVectorRequestSchema.parse(request);
+        const response: Response = await fetch(`${API_URL}/vectors/${validatedRequest.vector_id}`, {
             method: "DELETE",
         });
 

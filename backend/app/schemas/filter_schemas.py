@@ -103,9 +103,10 @@ class FilterMetadata(BaseModel):
 class DatasetFilter(NumpyArrayModel):
     id: UUID = Field(default_factory=uuid4)
     name: str
+    excludes: bool = True
 
-    # Contains indices of filtered observations
-    # Update every condition update or dataset replacement
+    # Contains indices of observations retained by the filter
+    # Update when the dataset or filter is created
     result_cache: np.ndarray
     conditions: list[FilterCondition]
 
@@ -121,6 +122,7 @@ class DatasetFilter(NumpyArrayModel):
 class CreateFilterRequest(BaseModel):
     name: str
     conditions: list[FilterCondition]
+    excludes: bool = True
 
 class CreateFilterResponse(BaseModel):
     dataset_id: UUID
@@ -132,13 +134,13 @@ class GetFilterResponse(BaseModel):
     dataset_id: UUID
     filter_id: UUID
     name: str
+    excludes: bool
     conditions: list[FilterCondition]
     metadata: FilterMetadata
 
 
 class UpdateFilterRequest(BaseModel):
     name: str
-    conditions: list[FilterCondition] | None = None
     active: bool | None = None
 
 class UpdateFilterResponse(BaseModel):

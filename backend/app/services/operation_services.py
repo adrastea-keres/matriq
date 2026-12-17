@@ -102,7 +102,9 @@ async def get_operation_results(
             domain=result.domain,
             category=result.category,
             operation_id=result.operation_id,
+            operation_name=result.operation_name,
             operand_names=result.operand_names,
+            filters_applied=result.filters_applied,
             result_items=result.result_items,
             metadata=result.metadata,
         )
@@ -127,6 +129,7 @@ async def handle_operation(
     results_store: ResourceStore[OperationResult],
 ) -> OperationResponse:
     filtered_dataset_data: DatasetData | None = None
+    filters_applied: list[str] = []
 
     try:
         # Extract all the variable operand UUIDs here then process them if any.
@@ -155,6 +158,11 @@ async def handle_operation(
                 raise LookupError("Dataset not found.")
 
             filtered_dataset_data = dataset.apply_dataset_filters()
+            filters_applied = [
+                dataset_filter.name
+                for dataset_filter in dataset.filters
+                if dataset_filter.metadata.active
+            ]
 
         operands = resolve_operands(
             request.operands,
@@ -164,6 +172,7 @@ async def handle_operation(
         operand_names = _get_operand_names(request, app_state)
 
         result = _handle_domain(request, operands, operand_names)
+        result.filters_applied = filters_applied
 
     except LookupError as error:
         raise HTTPException(status_code=404, detail=str(error)) from error

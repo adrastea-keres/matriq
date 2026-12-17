@@ -126,12 +126,12 @@ export default function AddOperationModal({onClose}: IAddOperationModal) {
         event.preventDefault();
 
         if (!selectedDefinition) {
-            setFormError("Select an operation first.");
+            setFormError("Choose an operation before continuing.");
             return;
         }
 
         if (!name.trim() || !description.trim()) {
-            setFormError("Name and description are required.");
+            setFormError("Enter both an operation name and a description.");
             return;
         }
 
@@ -153,13 +153,16 @@ export default function AddOperationModal({onClose}: IAddOperationModal) {
         setFormError(null);
         createOperationMutation.mutate(result.request, {
             onSuccess: onClose,
-            onError: (mutationError) => setFormError(mutationError.message),
+            onError: (mutationError) => setFormError(
+                `Could not add this operation. ${mutationError.message}`,
+            ),
         });
     }
 
     return <Modal
         header="Add operation"
-        subHeader="Perform statistical, linear algebra, and aggregation computations using uploaded datasets and defined matrices or vectors."
+        subHeader="Choose an operation, give it a name, and provide its required inputs."
+        contentClassName="add-operation-modal-content"
         onClose={onClose}
     >
         <Form className="add-operation-form" onSubmit={handleSubmit}>
@@ -180,8 +183,8 @@ export default function AddOperationModal({onClose}: IAddOperationModal) {
                 operationEmptyMessage={isLoading
                     ? "Loading operations..."
                     : error
-                        ? error.message
-                        : "No operations available"
+                        ? "Could not load operations. Please try again."
+                        : "No operations are available in this category."
                 }
                 onNameChange={setName}
                 onDescriptionChange={setDescription}

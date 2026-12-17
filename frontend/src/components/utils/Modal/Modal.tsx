@@ -7,17 +7,19 @@ interface IModal {
     header: string | React.ReactNode;
     subHeader?: string | React.ReactNode;
     children: React.ReactNode;
+    contentClassName?: string;
 }
 
 export default function Modal({
     onClose,
     header,
     subHeader,
-    children
+    children,
+    contentClassName,
 }: IModal) {
     return <article className="modal" onClick={onClose}>
         <div
-            className="modal-content"
+            className={`modal-content ${contentClassName ?? ""}`}
             onClick={(e) => e.stopPropagation()}
         >
 

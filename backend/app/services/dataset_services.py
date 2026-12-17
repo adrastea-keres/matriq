@@ -124,6 +124,13 @@ async def upload_dataset(
             detail="Unsupported file format. Upload CSV or Excel.",
         )
 
+    # Trim whitespace from text cells before classifying and storing their values.
+    df = df.apply(
+        lambda column: column.map(
+            lambda value: value.strip() if isinstance(value, str) else value
+        )
+    )
+
     # Count the total number of missing values.
     missing_values = int(df.isna().sum().sum())
 

@@ -1,0 +1,44 @@
+.workspace-resource-row.workspace-filter-entry {
+    width: 100%;
+
+    .workspace-filter-body {
+        gap: 0.5rem;
+
+        .workspace-filter-top-details, .workspace-filter-bottom-details {
+            display: flex;
+            flex-direction: row;
+            justify-content: center;
+            align-items: center;
+
+            & > * {
+                margin: 0;
+            }
+        }
+
+        .workspace-filter-top-details {
+            gap: 1rem;
+
+            .workspace-filter-name {
+                font-size: var(--font-size-1_00);
+                font-weight: var(--font-semibold);
+            }
+        }
+
+        .workspace-filter-bottom-details {
+            gap: 0.5rem;
+
+            span {
+                font-size: var(--font-size-0_75);
+                opacity: 75%;
+            }
+        }
+    }
+
+    .workspace-filter-active {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        white-space: nowrap;
+        font-size: var(--font-size-0_75);
+    }
+}

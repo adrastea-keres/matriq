@@ -40,7 +40,7 @@ export const getDatasetsResponseSchema
 
 
 
-const uploadDatasetRequestSchema
+export const uploadDatasetRequestSchema
     = z.object({
         dataset_file: z
             .instanceof(File)
@@ -64,7 +64,7 @@ export const uploadDatasetResponseSchema
 
 
 
-const updateDatasetVariableRequestSchema
+export const updateDatasetVariableRequestSchema
     = z.object({
         dataset_id: z.uuidv4(),
         variable_id: z.uuidv4(),
@@ -85,7 +85,7 @@ export const updateDatasetVariableResponseSchema
 
 
 
-const deleteDatasetRequestSchema
+export const deleteDatasetRequestSchema
     = z.object({
         dataset_id: z.uuidv4(),
     });

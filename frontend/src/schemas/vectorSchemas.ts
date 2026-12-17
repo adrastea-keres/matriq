@@ -29,7 +29,7 @@ export const getVectorsResponseSchema
 
 
 
-const createVectorRequestSchema
+export const createVectorRequestSchema
     = z.object({
     name: z.string(),
     data: z.string(),
@@ -46,7 +46,7 @@ export const createVectorResponseSchema
 
 
 
-const deleteVectorRequestSchema
+export const deleteVectorRequestSchema
     = z.object({
     vector_id: z.uuidv4(),
 });

@@ -29,7 +29,7 @@ export const getMatricesResponseSchema
 
 
 
-const createMatrixRequestSchema
+export const createMatrixRequestSchema
     = z.object({
         name: z.string(),
         data: z.string(),
@@ -46,7 +46,7 @@ export const createMatrixResponseSchema
 
 
 
-const deleteMatrixRequestSchema
+export const deleteMatrixRequestSchema
     = z.object({
         matrix_id: z.uuidv4(),
     });

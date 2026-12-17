@@ -1,7 +1,117 @@
-.matriq-main {
-    display: grid;
-    flex: 1;
-    overflow: auto;
+.workspace-results {
+    &, .workspace-results-section {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        align-items: flex-start;
+    }
 
-    padding: 1rem 2rem;
+    overflow: auto;
+    padding: 2rem 4rem;
+    width: 100%;
+    gap: 2rem;
+
+    .workspace-results-section {
+        width: 100%;
+        gap: 1rem;
+
+        .workspace-results-header {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+
+            .workspace-results-heading {
+                font-size: var(--font-size-2_00);
+                font-weight: var(--font-semibold);
+                margin: 0;
+            }
+
+            .workspace-results-subheading {
+                opacity: 50%;
+                font-weight: var(--font-semibold);
+                margin: 0;
+            }
+        }
+
+        .workspace-filter-list {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: flex-start;
+
+            width: 100%;
+            background-color: var(--primary);
+            padding: 1rem 2rem;
+
+            border-radius: 1rem;
+
+            &:has(.no-content) {
+                background-color: transparent;
+                padding: 0;
+            }
+
+            .no-content {
+                width: 100%;
+
+                h1 {
+                    font-size: var(--font-size-1_25);
+                }
+            }
+        }
+
+        .workspace-result-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+            width: 100%;
+            align-items: flex-start;
+
+            & > * {
+                min-height: 15rem;
+            }
+
+            .no-content {
+                h1 {
+                    font-size: var(--font-size-1_50);
+                }
+            }
+
+            .operation-result-add {
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+
+                padding: 2rem;
+                border: 2px dashed oklch(from var(--primary-inverse) l c h / 25%);
+                cursor: pointer;
+                border-radius: 1rem;
+
+                transition: border-color var(--transition-props);
+
+                &:hover {
+                    border-color: var(--primary-inverse);
+                }
+
+                .operation-result-add-icon {
+                    font-size: var(--font-size-3_00);
+                }
+
+                h1, p {
+                    margin: 0;
+                }
+
+                h1 {
+                    font-size: var(--font-size-1_50);
+                    font-weight: var(--font-semibold);
+                }
+
+                p {
+                    font-size: 0.75rem;
+                    opacity: 50%;
+                    text-align: center;
+                }
+            }
+        }
+    }
 }

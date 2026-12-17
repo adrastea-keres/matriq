@@ -36,6 +36,11 @@ export const getOperationDefinitionsResponseSchema
 
 
 
+
+
+
+
+// Operation result creation HTTP request
 export const operationRequestOperandSchema
     = z.discriminatedUnion("type", [
         z.object({
@@ -70,102 +75,140 @@ export const operationRequestSchema
         operands: z.array(operationRequestOperandSchema),
     });
 
-export type OperationRequest = z.infer<typeof operationRequestSchema>;
+export type OperationRequest
+    = z.infer<typeof operationRequestSchema>;
 
-const recommendedVisualSchema = z.enum([
-    "bar",
-    "histogram",
-    "box_plot",
-    "line",
-    "scatter",
-    "heatmap",
-    "table",
-    "number",
-    "text",
-]);
 
-const operationResultTableSchema = z.object({
-    columns: z.array(z.string()),
-    rows: z.array(z.array(z.union([z.number(), z.string(), z.null()]))),
-}).superRefine((table, context) => {
-    table.rows.forEach((row, index) => {
-        if (row.length !== table.columns.length) {
-            context.addIssue({
-                code: "custom",
-                message: `Row ${index} has ${row.length} cells, but expected ${table.columns.length}.`,
-                path: ["rows", index],
-            });
-        }
+
+
+
+
+// Operation result item used for operation results
+
+const recommendedVisualSchema
+    = z.enum([
+        "bar",
+        "histogram",
+        "box_plot",
+        "line",
+        "scatter",
+        "heatmap",
+        "table",
+        "number",
+        "text",
+    ]);
+
+const operationResultTableSchema
+    = z.object({
+        columns: z.array(z.string()),
+        rows: z.array(z.array(z.union([z.number(), z.string(), z.null()]))),
+    }).superRefine((
+        table,
+        context
+    ) => {
+        table.rows.forEach((row, index) => {
+            if (row.length !== table.columns.length) {
+                context.addIssue({
+                    code: "custom",
+                    message: `Row ${index} has ${row.length} cells, but expected ${table.columns.length}.`,
+                    path: ["rows", index],
+                });
+            }
+        });
     });
-});
 
-const operationResultItemBaseSchema = z.object({
-    id: z.uuidv4(),
-    label: z.string(),
-    interpretation: z.string(),
-    recommended_visual: recommendedVisualSchema.nullable(),
-});
+const operationResultItemBaseSchema
+    = z.object({
+        id: z.uuidv4(),
+        label: z.string(),
+        interpretation: z.string(),
+        recommended_visual: recommendedVisualSchema.nullable(),
+    });
 
-export const operationResultItemSchema = z.discriminatedUnion("type", [
-    operationResultItemBaseSchema.extend({
-        type: z.literal("scalar"),
-        value: z.number(),
-    }),
-    operationResultItemBaseSchema.extend({
-        type: z.literal("vector"),
-        value: z.array(z.number()),
-    }),
-    operationResultItemBaseSchema.extend({
-        type: z.literal("matrix"),
-        value: z.array(z.array(z.number())),
-    }),
-    operationResultItemBaseSchema.extend({
-        type: z.literal("text"),
-        value: z.string(),
-    }),
-    operationResultItemBaseSchema.extend({
-        type: z.literal("categorical_vector"),
-        value: z.array(z.string()),
-    }),
-    operationResultItemBaseSchema.extend({
-        type: z.literal("table"),
-        value: operationResultTableSchema,
-    }),
-]);
+export const operationResultItemSchema
+    = z.discriminatedUnion("type", [
+        operationResultItemBaseSchema.extend({
+            type: z.literal("scalar"),
+            value: z.number(),
+        }),
+        operationResultItemBaseSchema.extend({
+            type: z.literal("vector"),
+            value: z.array(z.number()),
+        }),
+        operationResultItemBaseSchema.extend({
+            type: z.literal("matrix"),
+            value: z.array(z.array(z.number())),
+        }),
+        operationResultItemBaseSchema.extend({
+            type: z.literal("text"),
+            value: z.string(),
+        }),
+        operationResultItemBaseSchema.extend({
+            type: z.literal("categorical_vector"),
+            value: z.array(z.string()),
+        }),
+        operationResultItemBaseSchema.extend({
+            type: z.literal("table"),
+            value: operationResultTableSchema,
+        }),
+    ]);
 
-const operationResultFieldsSchema = z.object({
-    name: z.string(),
-    description: z.string(),
-    result_items: z.array(operationResultItemSchema),
-    metadata: z.object({
-        created_at: z.iso.datetime({offset: true}),
-    }),
-});
+export type OperationResultItem
+    = z.infer<typeof operationResultItemSchema>;
 
-export const operationResultSchema = operationResultFieldsSchema.extend({
-    id: z.uuidv4(),
-});
+
+
+
+// Operation result creation HTTP responses
+
+const operationResultFieldsSchema
+    = z.object({
+        name: z.string(),
+        description: z.string(),
+
+        domain: z.string(),
+        category: z.string(),
+        operation_id: z.string(),
+        operation_name: z.string(),
+        operand_names: z.array(z.union([z.string(), z.number()])),
+        filters_applied: z.array(z.string()),
+
+        result_items: z.array(operationResultItemSchema),
+        metadata: z.object({
+            created_at: z.iso.datetime({offset: true}),
+        }),
+    });
+
+export const operationResultSchema
+    = operationResultFieldsSchema.extend({
+        operation_result_id: z.uuidv4(),
+    });
 
 export type OperationResult = z.infer<typeof operationResultSchema>;
 
-export const operationResponseSchema = z.object({
-    operation_result: operationResultSchema,
-});
+export const operationResponseSchema
+    = z.object({
+        operation_result: operationResultFieldsSchema.extend({
+            id: z.uuidv4(),
+        }),
+    });
 
-export const getOperationResultResponseSchema = operationResultFieldsSchema.extend({
-    operation_result_id: z.uuidv4(),
-    domain: z.string(),
-    category: z.string(),
-    operation_id: z.string(),
-    operand_names: z.array(z.union([z.string(), z.number()])),
-});
 
-export type GetOperationResultResponse = z.infer<typeof getOperationResultResponseSchema>;
 
-export const getOperationResultsResponseSchema = z.array(getOperationResultResponseSchema);
 
-export const deleteOperationResultRequestSchema = z.object({
-    operation_result_id: z.uuidv4(),
-});
 
-export type DeleteOperationResultRequest = z.infer<typeof deleteOperationResultRequestSchema>;
+
+export const getOperationResultsResponseSchema
+    = z.array(operationResultSchema);
+
+
+
+
+
+export const deleteOperationResultRequestSchema
+    = z.object({
+        operation_result_id: z.uuidv4(),
+    });
+
+export type DeleteOperationResultRequest
+    = z.infer<typeof deleteOperationResultRequestSchema>;

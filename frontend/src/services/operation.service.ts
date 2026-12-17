@@ -34,7 +34,6 @@ export const operationService = {
     },
 
     async createOperation(request: OperationRequest) {
-        console.log(request);
         const validatedRequest = operationRequestSchema.parse(request);
         const response: Response = await fetch(`${API_URL}/operations`, {
             method: "POST",
@@ -52,7 +51,6 @@ export const operationService = {
         }
 
         const data: unknown = await response.json();
-        console.log(data);
         return operationResponseSchema.parse(data);
     },
 

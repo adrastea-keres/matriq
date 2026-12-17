@@ -1,19 +1,30 @@
 import "./InputSource.css";
 
-import {useState} from "react";
+import {useEffect} from "react";
 
 import {faMatrix} from "@fortawesome/free-brands-svg-icons";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {faTable, faCirclePlus, faCircleUp} from "@fortawesome/free-solid-svg-icons";
 
 import {useWorkspaceSidebarStore} from "../../../../stores/workspaceSidebarStore.ts";
+import {uiModalIds, useUIStore} from "../../../../stores/uiStore.ts";
 
 import {Button} from "../../../utils/Button/Button.tsx";
+import {ButtonGroup, ButtonGroupItem} from "../../../utils/ButtonGroup/ButtonGroup.tsx";
+import WorkspaceSidebarSection from "../components/WorkspaceSidebarSection/WorkspaceSidebarSection.tsx";
 import DatasetInputSourceModal from "./InputSourceModal/DatasetInputSourceModal.tsx";
 import MatrixVectorInputSourceModal from "./InputSourceModal/MatrixVectorInputSourceModal.tsx";
 
 export default function InputSource() {
-    const [isModalOpen, setIsModalOpen] = useState(false);
+    // State management logic for the "Input Source" modal.
+    const isModalOpen = useUIStore(
+        (state) => state.openModals[uiModalIds.inputSource] ?? false,
+    );
+    const setModalOpen = useUIStore((state) => state.setModalOpen);
+
+    useEffect(() => () => {
+        setModalOpen(uiModalIds.inputSource, false);
+    }, [setModalOpen]);
 
     const currentInputSource = useWorkspaceSidebarStore(
         (state) => state.currentInputSource,
@@ -23,64 +34,75 @@ export default function InputSource() {
         (state) => state.setCurrentInputSource,
     );
 
-    return <>
-        <section className="workspace-sidebar-section input-source">
-            <header className="section-header">
-                <h1>Input Source</h1>
-            </header>
 
-            <div className="button-group">
-                <button
-                    className={
-                        `button-group-item button-base
-                        ${currentInputSource === 'dataset' ? 'active' : ''}`
-                    }
+
+    return <>
+        <WorkspaceSidebarSection className="input-source" title="Input Source">
+            <ButtonGroup>
+                <ButtonGroupItem
+                    active={currentInputSource === 'dataset'}
                     onClick={() => setCurrentInputSource('dataset')}
                 >
                     <FontAwesomeIcon className="button-group-item-icon" icon={faTable} />
                     Dataset
-                </button>
+                </ButtonGroupItem>
 
-                <button
-                    className={
-                        `button-group-item button-base
-                        ${currentInputSource === 'matrix-vector' ? 'active' : ''}`
-                    }
+                <ButtonGroupItem
+                    active={currentInputSource === 'matrix-vector'}
                     onClick={() => setCurrentInputSource('matrix-vector')}
                 >
                     <FontAwesomeIcon className="button-group-item-icon" icon={faMatrix} />
                     Matrix/Vector
-                </button>
-            </div>
+                </ButtonGroupItem>
+            </ButtonGroup>
 
             <div className="input-source-upload-group">
                 <Button
                     className="input-source-upload"
                     buttonType="primary"
-                    onClick={() => setIsModalOpen(true)}
+                    onClick={() => setModalOpen(
+                        uiModalIds.inputSource,
+                        true
+                    )}
                 >
                     <span className="button-icon">
                         <FontAwesomeIcon
                             className="icon"
-                            icon={currentInputSource === 'dataset' ? faCircleUp : faCirclePlus}
+                            icon={
+                                currentInputSource === 'dataset'
+                                    ? faCircleUp
+                                    : faCirclePlus
+                            }
                         />
                     </span>
 
                     <span className="button-text">
-                        {currentInputSource === 'dataset' ? "Upload" : "Create"}
+                        {
+                            currentInputSource === 'dataset'
+                                ? "Upload"
+                                : "Create"
+                        }
                     </span>
                 </Button>
-
-                {currentInputSource === 'dataset' && (
-                    <span className="input-source-upload-note">CSV · XLSX</span>
-                )}
             </div>
-        </section>
+        </WorkspaceSidebarSection>
 
         {isModalOpen && (
             currentInputSource === 'dataset'
-                ? <DatasetInputSourceModal onClose={() => setIsModalOpen(false)} />
-                : <MatrixVectorInputSourceModal onClose={() => setIsModalOpen(false)} />
+                ? <DatasetInputSourceModal
+                    onClose={() => setModalOpen(
+                        uiModalIds.inputSource,
+                        false
+                    )}
+                />
+
+                : <MatrixVectorInputSourceModal
+                    onClose={() => setModalOpen(
+                        uiModalIds.inputSource,
+                        false
+                    )}
+                />
+
         )}
     </>;
 }

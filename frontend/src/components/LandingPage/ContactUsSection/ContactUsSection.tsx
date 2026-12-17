@@ -8,6 +8,8 @@ import {faCircleInfo} from "@fortawesome/free-solid-svg-icons";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 
 import {Form, FormSubmit} from "../../utils/Form/Form.tsx";
+import {FormField} from "../../utils/Form/FormField.tsx";
+import {RadioInput, TextArea, TextBox} from "../../utils/Input/Input.tsx";
 
 type InquiryType = "Say Hi" | "Get a Quote";
 
@@ -61,9 +63,7 @@ export default function ContactUsSection() {
                 <div className="input-group">
                     <div className="input-radio-group">
                         <div className="input-item">
-                            <input
-                                className="input-radio"
-                                type="radio"
+                            <RadioInput
                                 name="inquiryType"
                                 value="Say Hi"
                                 checked={inquiryType === "Say Hi"}
@@ -75,9 +75,7 @@ export default function ContactUsSection() {
                         </div>
 
                         <div className="input-item">
-                            <input
-                                className="input-radio"
-                                type="radio"
+                            <RadioInput
                                 name="inquiryType"
                                 value="Get a Quote"
                                 checked={inquiryType === "Get a Quote"}
@@ -89,39 +87,33 @@ export default function ContactUsSection() {
                         </div>
                     </div>
 
-                    <div className="input-item">
-                        <label htmlFor="name">Name</label>
-                        <input
-                            className="input-textbox"
+                    <FormField htmlFor="name" label="Name">
+                        <TextBox
                             type="text"
                             id="name"
                             name="name"
                             placeholder="Name"
                         />
-                    </div>
+                    </FormField>
 
-                    <div className="input-item">
-                        <label htmlFor="email">Email*</label>
-                        <input
-                            className="input-textbox"
+                    <FormField htmlFor="email" label="Email*">
+                        <TextBox
                             type="email"
                             id="email"
                             name="email"
                             placeholder="Email"
                             required
                         />
-                    </div>
+                    </FormField>
 
-                    <div className="input-item">
-                        <label htmlFor="message">Message*</label>
-                        <textarea
-                            className="input-textarea"
+                    <FormField htmlFor="message" label="Message*">
+                        <TextArea
                             id="message"
                             name="message"
                             placeholder="Message"
                             required
                         />
-                    </div>
+                    </FormField>
                 </div>
 
                 <FormSubmit disabled={sendEmail.isPending}>
