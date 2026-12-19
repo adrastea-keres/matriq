@@ -85,9 +85,9 @@ export default function Matrices() {
                     <h1 className="matrix-name">{matrix.name}</h1>
 
                     <div className="matrix-details">
-                        <span>{matrix.data[0]?.length ?? 0} columns</span>
-                        <span>•</span>
                         <span>{matrix.data.length} rows</span>
+                        <span>•</span>
+                        <span>{matrix.data[0]?.length ?? 0} columns</span>
                     </div>
                 </ResourceRow>;
             })}

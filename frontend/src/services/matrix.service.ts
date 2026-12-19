@@ -6,6 +6,7 @@ import {
     deleteMatrixRequestSchema,
     type DeleteMatrixRequest,
 } from "../schemas/matrixSchemas.ts";
+import {throwIfResponseNotOk} from "../utils.ts";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -37,9 +38,7 @@ export const matrixService = {
             }),
         });
 
-        if (!response.ok) {
-            throw new Error("Failed to create matrix.");
-        }
+        await throwIfResponseNotOk(response);
 
         const data: unknown = await response.json();
         return createMatrixResponseSchema.parse(data);

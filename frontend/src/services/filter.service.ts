@@ -11,6 +11,7 @@ import {
     type GetFiltersRequest,
     type UpdateFilterMutationRequest,
 } from "../schemas/filterSchemas.ts";
+import {throwIfResponseNotOk} from "../utils.ts";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -43,10 +44,7 @@ export const filterService = {
             },
         );
 
-        if (!response.ok) {
-            const body = await response.json();
-            throw new Error(String(body.detail ?? "Failed to create filter."));
-        }
+        await throwIfResponseNotOk(response);
 
         const data: unknown = await response.json();
         return createFilterResponseSchema.parse(data);

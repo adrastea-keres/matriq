@@ -6,6 +6,7 @@ import {
     deleteVectorRequestSchema,
     type DeleteVectorRequest,
 } from "../schemas/vectorSchemas.ts";
+import {throwIfResponseNotOk} from "../utils.ts";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -36,9 +37,7 @@ export const vectorService = {
             }),
         });
 
-        if (!response.ok) {
-            throw new Error("Failed to create vector.");
-        }
+        await throwIfResponseNotOk(response);
 
         const data: unknown = await response.json();
         return createVectorResponseSchema.parse(data);

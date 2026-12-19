@@ -19,6 +19,7 @@ import Banner from "../../../../utils/Banner/Banner.tsx";
 import {ButtonGroup, ButtonGroupItem} from "../../../../utils/ButtonGroup/ButtonGroup.tsx";
 import {FormField} from "../../../../utils/Form/FormField.tsx";
 import {TextArea, TextBox} from "../../../../utils/Input/Input.tsx";
+import {getRequestErrorMessage} from "../../../../../utils.ts";
 
 
 interface IInputSourceModal {
@@ -57,9 +58,15 @@ export default function MatrixVectorInputSourceModal({onClose}: IInputSourceModa
     const createMatrixMutation = useCreateMatrix();
     const createVectorMutation = useCreateVector();
 
+    function clearErrors() {
+        setFormError(null);
+        createMatrixMutation.reset();
+        createVectorMutation.reset();
+    }
+
     function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
         e.preventDefault();
-        setFormError(null);
+        clearErrors();
 
         if (!name.trim()) {
             setFormError(`Enter a name for this ${currentMatrixVector}.`);
@@ -134,7 +141,7 @@ export default function MatrixVectorInputSourceModal({onClose}: IInputSourceModa
                         active={currentMatrixVector === 'matrix'}
                         onClick={() => {
                             setCurrentMatrixVector('matrix');
-                            setFormError(null);
+                            clearErrors();
                         }}
                     >
                         <FontAwesomeIcon className="button-group-item-icon" icon={faMatrix} />
@@ -145,7 +152,7 @@ export default function MatrixVectorInputSourceModal({onClose}: IInputSourceModa
                         active={currentMatrixVector === 'vector'}
                         onClick={() => {
                             setCurrentMatrixVector('vector');
-                            setFormError(null);
+                            clearErrors();
                         }}
                     >
                         <FontAwesomeIcon className="button-group-item-icon" icon={faArrowTrendUp} />
@@ -175,7 +182,7 @@ export default function MatrixVectorInputSourceModal({onClose}: IInputSourceModa
                         value={name}
                         onChange={(e) => {
                             setName(e.target.value);
-                            setFormError(null);
+                            clearErrors();
                         }}
                     />
 
@@ -200,7 +207,7 @@ export default function MatrixVectorInputSourceModal({onClose}: IInputSourceModa
                         value={values}
                         onChange={(e) => {
                             setValues(e.target.value);
-                            setFormError(null);
+                            clearErrors();
                         }}
                     />
 
@@ -254,7 +261,10 @@ export default function MatrixVectorInputSourceModal({onClose}: IInputSourceModa
                         bannerType="error"
                         bannerSize="small"
                         icon={faCircleExclamation}
-                        text="Matrix creation failed. Check that values are numeric, comma-separated, and each row is on a new line."
+                        text={getRequestErrorMessage(
+                            createMatrixMutation.error,
+                            "creating the matrix",
+                        )}
                     />
                 )}
             </>
@@ -274,7 +284,10 @@ export default function MatrixVectorInputSourceModal({onClose}: IInputSourceModa
                         bannerType="error"
                         bannerSize="small"
                         icon={faCircleExclamation}
-                        text="Vector creation failed. Check that values are numeric and comma-separated, then try again."
+                        text={getRequestErrorMessage(
+                            createVectorMutation.error,
+                            "creating the vector",
+                        )}
                     />
                 )}
             </>

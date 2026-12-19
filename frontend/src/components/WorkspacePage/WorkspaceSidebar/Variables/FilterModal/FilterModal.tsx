@@ -22,6 +22,7 @@ import {FormField} from "../../../../utils/Form/FormField.tsx";
 import Modal from "../../../../utils/Modal/Modal.tsx";
 import OperationInputSelect from "../../Operations/AddOperationModal/OperationInputSelect.tsx";
 import {TextArea, TextBox} from "../../../../utils/Input/Input.tsx";
+import {getRequestErrorMessage} from "../../../../../utils.ts";
 
 interface IFilterModal {
     dataset: Dataset;
@@ -342,7 +343,10 @@ export default function FilterModal({dataset, onClose}: IFilterModal) {
                 bannerType="error"
                 bannerSize="small"
                 icon={faCircleExclamation}
-                text={`Could not create this filter. ${createFilterMutation.error.message}`}
+                text={getRequestErrorMessage(
+                    createFilterMutation.error,
+                    "creating this filter",
+                )}
             />
         )}
     </Modal>;

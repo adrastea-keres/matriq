@@ -9,6 +9,7 @@ import {
     deleteDatasetRequestSchema,
     type DeleteDatasetRequest,
 } from "../schemas/datasetSchemas.ts";
+import {throwIfResponseNotOk} from "../utils.ts";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -37,9 +38,7 @@ export const datasetService = {
             body: formData,
         });
 
-        if (!response.ok) {
-            throw new Error("Failed to upload file.");
-        }
+        await throwIfResponseNotOk(response);
 
         const data: unknown = await response.json();
         return uploadDatasetResponseSchema.parse(data);

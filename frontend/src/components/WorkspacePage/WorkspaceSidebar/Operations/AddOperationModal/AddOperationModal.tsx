@@ -27,6 +27,7 @@ import {
     buildOperationRequest,
     createInitialOperandValues,
 } from "./operationFormUtils.ts";
+import {getRequestErrorMessage} from "../../../../../utils.ts";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 
 interface IAddOperationModal {
@@ -154,7 +155,7 @@ export default function AddOperationModal({onClose}: IAddOperationModal) {
         createOperationMutation.mutate(result.request, {
             onSuccess: onClose,
             onError: (mutationError) => setFormError(
-                `Could not add this operation. ${mutationError.message}`,
+                getRequestErrorMessage(mutationError, "adding this operation"),
             ),
         });
     }

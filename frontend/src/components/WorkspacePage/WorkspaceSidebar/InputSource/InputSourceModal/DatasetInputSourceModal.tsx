@@ -9,6 +9,7 @@ import {useUploadDataset} from "../../../../../hooks/use-datasets.ts";
 import Banner from "../../../../utils/Banner/Banner.tsx";
 import {FormField} from "../../../../utils/Form/FormField.tsx";
 import {FileInput, TextBox} from "../../../../utils/Input/Input.tsx";
+import {getRequestErrorMessage} from "../../../../../utils.ts";
 
 
 interface IInputSourceModal {
@@ -36,6 +37,7 @@ export default function DatasetInputSourceModal({onClose}: IInputSourceModal) {
 
     function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
         e.preventDefault();
+        uploadDatasetMutation.reset();
 
         if (!file || !title.trim()) return;
 
@@ -68,6 +70,7 @@ export default function DatasetInputSourceModal({onClose}: IInputSourceModal) {
                         accept=".csv,.xls,.xlsx"
                         required
                         onChange={(e) => {
+                            uploadDatasetMutation.reset();
                             const selectedFile = e.target.files?.[0] ?? null;
 
                             if (selectedFile && !isValidFile(selectedFile)) {
@@ -90,9 +93,10 @@ export default function DatasetInputSourceModal({onClose}: IInputSourceModal) {
                         placeholder="e.g. Study results"
                         required
                         value={title}
-                        onChange={(e) =>
+                        onChange={(e) => {
+                            uploadDatasetMutation.reset();
                             setTitle(e.target.value)
-                        }
+                        }}
                     />
                 </FormField>
             </div>
@@ -143,7 +147,10 @@ export default function DatasetInputSourceModal({onClose}: IInputSourceModal) {
                 bannerType="error"
                 bannerSize="small"
                 icon={faCircleExclamation}
-                text="Dataset upload failed. Check your connection and file format, then try again."
+                text={getRequestErrorMessage(
+                    uploadDatasetMutation.error,
+                    "uploading the dataset",
+                )}
             />
         )}
     </Modal>;

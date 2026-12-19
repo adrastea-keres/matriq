@@ -7,6 +7,7 @@ import {
     type OperationRequest,
     type DeleteOperationResultRequest,
 } from "../schemas/operationSchemas.ts";
+import {throwIfResponseNotOk} from "../utils.ts";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -43,12 +44,7 @@ export const operationService = {
             body: JSON.stringify(validatedRequest),
         });
 
-        if (!response.ok) {
-            const body = await response.json();
-            console.error(response.status, body.detail);
-            throw new Error(String(body.detail));
-            // throw new Error("Failed to create operation.");
-        }
+        await throwIfResponseNotOk(response);
 
         const data: unknown = await response.json();
         return operationResponseSchema.parse(data);
