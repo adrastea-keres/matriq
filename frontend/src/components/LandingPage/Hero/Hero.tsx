@@ -15,7 +15,7 @@ export default function Hero() {
 
             <LinkButton
                 href="/workspace/"
-                buttonType="accent"
+                variant="accent"
             >
                 Get Started
             </LinkButton>

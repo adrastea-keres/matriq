@@ -16,7 +16,7 @@ export default function Section({
 }: ISection) {
     return <section className="section" id={id}>
         <header className="section-header">
-            <Badge as="h3" className="section-header-label" variant="accent">
+            <Badge className="section-header-label" variant="accent">
                 {title}
             </Badge>
 

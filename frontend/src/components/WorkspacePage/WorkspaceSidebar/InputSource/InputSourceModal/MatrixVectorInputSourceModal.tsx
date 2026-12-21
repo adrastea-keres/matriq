@@ -238,8 +238,8 @@ export default function MatrixVectorInputSourceModal({onClose}: IInputSourceModa
 
         {formError && (
             <Banner
-                bannerType="error"
-                bannerSize="small"
+                variant="error"
+                size="small"
                 icon={faCircleExclamation}
                 text={formError}
             />
@@ -249,8 +249,8 @@ export default function MatrixVectorInputSourceModal({onClose}: IInputSourceModa
             <>
                 {createMatrixMutation.isSuccess && (
                     <Banner
-                        bannerType="success"
-                        bannerSize="small"
+                        variant="success"
+                        size="small"
                         icon={faCircleCheck}
                         text="Matrix created successfully."
                     />
@@ -258,8 +258,8 @@ export default function MatrixVectorInputSourceModal({onClose}: IInputSourceModa
 
                 {createMatrixMutation.isError && (
                     <Banner
-                        bannerType="error"
-                        bannerSize="small"
+                        variant="error"
+                        size="small"
                         icon={faCircleExclamation}
                         text={getRequestErrorMessage(
                             createMatrixMutation.error,
@@ -272,8 +272,8 @@ export default function MatrixVectorInputSourceModal({onClose}: IInputSourceModa
             <>
                 {createVectorMutation.isSuccess && (
                     <Banner
-                        bannerType="success"
-                        bannerSize="small"
+                        variant="success"
+                        size="small"
                         icon={faCircleCheck}
                         text="Vector created successfully."
                     />
@@ -281,8 +281,8 @@ export default function MatrixVectorInputSourceModal({onClose}: IInputSourceModa
 
                 {createVectorMutation.isError && (
                     <Banner
-                        bannerType="error"
-                        bannerSize="small"
+                        variant="error"
+                        size="small"
                         icon={faCircleExclamation}
                         text={getRequestErrorMessage(
                             createVectorMutation.error,

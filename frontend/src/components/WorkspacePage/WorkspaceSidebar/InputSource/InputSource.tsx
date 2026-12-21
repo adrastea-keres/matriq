@@ -59,7 +59,7 @@ export default function InputSource() {
             <div className="input-source-upload-group">
                 <Button
                     className="input-source-upload"
-                    buttonType="primary"
+                    variant="primary"
                     onClick={() => setModalOpen(
                         uiModalIds.inputSource,
                         true

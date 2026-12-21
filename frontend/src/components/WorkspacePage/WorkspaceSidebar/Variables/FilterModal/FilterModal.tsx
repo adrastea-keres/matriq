@@ -322,8 +322,8 @@ export default function FilterModal({dataset, onClose}: IFilterModal) {
 
         {formError && (
             <Banner
-                bannerType="error"
-                bannerSize="small"
+                variant="error"
+                size="small"
                 icon={faCircleExclamation}
                 text={formError}
             />
@@ -331,8 +331,8 @@ export default function FilterModal({dataset, onClose}: IFilterModal) {
 
         {createFilterMutation.isSuccess && (
             <Banner
-                bannerType="success"
-                bannerSize="small"
+                variant="success"
+                size="small"
                 icon={faCircleCheck}
                 text="Filter created successfully."
             />
@@ -340,8 +340,8 @@ export default function FilterModal({dataset, onClose}: IFilterModal) {
 
         {createFilterMutation.isError && (
             <Banner
-                bannerType="error"
-                bannerSize="small"
+                variant="error"
+                size="small"
                 icon={faCircleExclamation}
                 text={getRequestErrorMessage(
                     createFilterMutation.error,

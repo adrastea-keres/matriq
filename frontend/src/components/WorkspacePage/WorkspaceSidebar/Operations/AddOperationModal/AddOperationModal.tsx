@@ -215,8 +215,8 @@ export default function AddOperationModal({onClose}: IAddOperationModal) {
 
             {formError && (
                 <Banner
-                    bannerType="error"
-                    bannerSize="small"
+                    variant="error"
+                    size="small"
                     icon={faCircleExclamation}
                     text={formError}
                 />

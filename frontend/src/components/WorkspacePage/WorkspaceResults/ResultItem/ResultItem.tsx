@@ -85,8 +85,8 @@ export default function ResultItem({resultItem}: IResultItem) {
         <Banner
             text={resultItem.interpretation}
             icon={faCircleInfo}
-            bannerType="interpretation"
-            bannerSize="small"
+            variant="interpretation"
+            size="small"
             className="operation-result-item-interpretation"
         />
     </div>;

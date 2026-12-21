@@ -124,8 +124,8 @@ export default function DatasetInputSourceModal({onClose}: IInputSourceModal) {
 
         {uploadDatasetMutation.isSuccess &&
             <Banner
-                bannerType="success"
-                bannerSize="small"
+                variant="success"
+                size="small"
                 icon={faCircleCheck}
                 text="Dataset uploaded successfully."
             />
@@ -133,8 +133,8 @@ export default function DatasetInputSourceModal({onClose}: IInputSourceModal) {
 
         {fileError && (
             <Banner
-                bannerType="error"
-                bannerSize="small"
+                variant="error"
+                size="small"
                 icon={faCircleExclamation}
                 text={fileError}
             />
@@ -144,8 +144,8 @@ export default function DatasetInputSourceModal({onClose}: IInputSourceModal) {
 
         {uploadDatasetMutation.isError && (
             <Banner
-                bannerType="error"
-                bannerSize="small"
+                variant="error"
+                size="small"
                 icon={faCircleExclamation}
                 text={getRequestErrorMessage(
                     uploadDatasetMutation.error,

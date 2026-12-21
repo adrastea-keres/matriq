@@ -1,22 +1,22 @@
 import "./Badge.css";
 
-import type {ElementType, HTMLAttributes} from "react";
-
 export type BadgeVariant = "accent" | "primary" | "primary-inverse" | "primary-s1";
 
-interface IBadge extends HTMLAttributes<HTMLElement> {
-    as?: ElementType;
+interface IBadge extends React.ComponentPropsWithoutRef<"span"> {
     variant: BadgeVariant;
+    children: React.ReactNode;
 }
 
 export function Badge({
-    as: Component = "span",
     variant,
+    children,
     className,
     ...props
 }: IBadge) {
-    return <Component
+    return <span
         {...props}
         className={`badge badge-${variant} ${className ?? ""}`}
-    />;
+    >
+        {children}
+    </span>;
 }

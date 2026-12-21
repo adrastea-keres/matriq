@@ -12,37 +12,37 @@ const memberCards: MemberCard[] = [
         name: "Dominic Escobio",
         role: "Full Stack Developer",
         picture: "",
-        details: "Develops and integrates the front-end and back-end components of MatriQ, ensuring the platform's functionality, performance, and overall system integration.",
+        details: "Conceptualized MatriQ’s overall vision, designed its system architecture, and led the development by implementing the core frontend and backend features that brought the team’s plan to life.",
     },
     {
         name: "Madeline Ballesteros",
         role: "UI/UX Lead Designer",
         picture: "",
-        details: "Leads the design direction of MatriQ, creating intuitive interfaces and user-centered experiences through thoughtful design and prototyping.",
+        details: "Led the planning and development of MatriQ’s overall mockups, wireframes, visual design, and official branding while managing the main project directory and the dev team’s progress tracker.",
     },
     {
         name: "Mickel Rivera",
         role: "UI/UX Assistant Designer",
         picture: "",
-        details: "Focuses on user flows, navigation, and usability to ensure a smooth and accessible experience throughout the platform.",
+        details: "Designed MatriQ’s sidebar layout and navigation structure to organize datasets, variables, and analysis items for easy access.",
     },
     {
         name: "Ericka Pandez",
         role: "Quality Assurance Specialist",
         picture: "",
-        details: "Evaluates the platform's functionality and usability by identifying issues, testing features, and ensuring the quality of the overall application.",
+        details: "Creates and maintains technical documentation while designing the variables and filtering interface to help users easily manage data fields and apply specific conditions for analysis.",
     },
     {
         name: "Gerome Rebato",
         role: "UI/UX Assistant Designer",
         picture: "",
-        details: "Designs the visual elements of MatriQ, developing consistent layouts, interface components, and design systems that support a clear user experience.",
+        details: "Designed MatriQ’s main workspace and results components, and analysis workflow to create a clear and user-friendly data analysis experience.",
     },
     {
         name: "Eunice Fernandez",
         role: "Data Researcher & Assurance",
         picture: "",
-        details: "Researches and prepares relevant sample datasets and real-world data scenarios to support the platform's statistical and mathematical features.",
+        details: "Researches and prepares relevant sample datasets to support the MatriQ’s statistical and mathematical features, and evaluates its functionality and usability to ensure the quality of the overall web-application.",
     },
 ];
 

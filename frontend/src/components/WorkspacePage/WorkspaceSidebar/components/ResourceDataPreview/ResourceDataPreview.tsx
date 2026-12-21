@@ -20,8 +20,8 @@ export default function ResourceDataPreview({
         <Button
             type="button"
             className="resource-data-preview-trigger"
-            buttonType="primary"
-            buttonSize="small"
+            variant="primary"
+            size="small"
             onClick={onToggle}
         >
             View

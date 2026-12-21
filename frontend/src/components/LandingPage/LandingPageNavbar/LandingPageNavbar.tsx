@@ -52,7 +52,7 @@ export default function LandingPageNavbar() {
 
             <LinkButton
                 className="navbar-list-item"
-                buttonType="primary-inverse"
+                variant="primary-inverse"
                 href={"/workspace/"}
             >
                 Get Started

@@ -73,7 +73,7 @@ export default function FeaturesSection() {
                     className={`feature ${feature.style}`}
                 >
                     <div className="feature-left">
-                        <Badge as="header" className="feature-header" variant={feature.badge}>
+                        <Badge className="feature-header" variant={feature.badge}>
                             {feature.title}
                         </Badge>
 
