@@ -204,8 +204,7 @@ export default function CreateFilterModal({dataset, onClose}: IFilterModal) {
 
                     <div className="filter-custom-select">
                         <OperationDropdown
-                            id="filter-variable"
-                            options={
+                            dropdownOptions={
                                 dataset.metadata.variables.map((variable) => ({
                                     value: variable.id,
                                     label: `${variable.name} (${variable.type})`,
@@ -261,8 +260,7 @@ export default function CreateFilterModal({dataset, onClose}: IFilterModal) {
                     <FormField htmlFor="filter-operator" label="Operator:">
                         <div className="filter-custom-select">
                             <OperationDropdown
-                                id="filter-operator"
-                                options={valueOperators}
+                                dropdownOptions={valueOperators}
                                 value={operator}
                                 placeholder="Choose an operator"
                                 emptyMessage="No operators available"

@@ -49,6 +49,7 @@ export class ApiResponseError extends Error {
 
 
 
+// Basically just tries to extract the error detail.
 export async function throwIfResponseNotOk(response: Response): Promise<void> {
     if (response.ok) return;
 
@@ -68,7 +69,7 @@ export async function throwIfResponseNotOk(response: Response): Promise<void> {
         }
     } catch {
         // Some server errors have no JSON response body.
-        // ? So what the hell are we supposed to do here?
+        // response.json() can throw errors, so just ignore it.
     }
 
     throw new ApiResponseError(response.status, detail);
