@@ -1,21 +1,27 @@
-import "./Variable.css";
+import "./VariableSection.css";
 
 import {useEffect} from "react";
-import {faChevronRight, faFilter} from "@fortawesome/free-solid-svg-icons";
+import {faFilter} from "@fortawesome/free-solid-svg-icons";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {useDatasets, useUpdateDatasetVariable} from "../../../../hooks/use-datasets.ts";
 import {uiDropdownGroups, uiModalIds, useUIStore} from "../../../../stores/uiStore.ts";
 import {Button} from "../../../utils/Button/Button.tsx";
 import SidebarListState from "../../../utils/SidebarListState/SidebarListState.tsx";
 import WorkspaceSidebarSection from "../components/WorkspaceSidebarSection/WorkspaceSidebarSection.tsx";
-import FilterModal from "./FilterModal/FilterModal.tsx";
+import CreateFilterModal from "./CreateFilterModal/CreateFilterModal.tsx";
+import {
+    Dropdown,
+    DropdownButton,
+    DropdownMenu,
+    DropdownMenuOption
+} from "../../../utils/Dropdown/Dropdown.tsx";
 
 
 
 type VariableType = 'identifier' | 'numerical' | 'categorical';
 const variableTypes: VariableType[] = ["identifier", "numerical", "categorical"];
 
-export default function Variables() {
+export default function VariablesSection() {
     // State management logic for variable type dropdown.
     const openDropdownId = useUIStore(
         (state) => state.openDropdowns[uiDropdownGroups.variableTypes] ?? null,
@@ -117,79 +123,58 @@ export default function Variables() {
                         : "Please upload or select a dataset first."
                 }
             >
-                {variables.map(variable => {
-                        if (!activeDataset) return null;
+                {activeDataset && variables.map(variable =>
+                    <div
+                        key={variable.id}
+                        className="variable"
+                    >
+                        <span className="variable-name">{variable.name}</span>
 
-                        const anchorId: string = `--variable-${variable.id}`;
+                        <Dropdown>
+                            <DropdownButton
+                                selectedOption={variable.type}
+                                onClick={() => toggleDropdown(
+                                    uiDropdownGroups.variableTypes,
+                                    variable.id
+                                )}
+                            />
 
-                        return <div
-                            key={variable.id}
-                            style={{
-                                anchorName: anchorId,
-                            }}
-                            className="variable"
-                        >
-                            <span className="variable-name">{variable.name}</span>
+                            <DropdownMenu openingCondition={openDropdownId === variable.id}>
 
-                            <button
-                                className="input-select"
-                                onClick={
-                                    () => toggleDropdown(
-                                        uiDropdownGroups.variableTypes,
-                                        variable.id
-                                    )
-                                }
-                            >
-                                <span className="input-select-text">
-                                    {variable.type}
-                                </span>
+                                {variableTypes.map((variableType: VariableType) => (
+                                    <DropdownMenuOption
+                                        key={variableType}
+                                        data-selected={variable.type === variableType}
 
-                                <span className="input-select-arrow">
-                                    <FontAwesomeIcon icon={faChevronRight} />
-                                </span>
-                            </button>
+                                        onClick={() => {
+                                            handleVariableTypeUpdate(
+                                                activeDataset.dataset_id,
+                                                variable.id,
+                                                variableType
+                                            );
 
-                            {openDropdownId === variable.id && (
-                                <div
-                                    style={{
-                                        positionAnchor: anchorId,
-                                    }}
-                                    className="input-select-dropdown"
-                                >
-                                    {variableTypes.map((variableType: VariableType) => (
-                                        <button
-                                            key={variableType}
-                                            className="input-select-dropdown-option"
-                                            data-selected={variable.type === variableType}
-                                            onClick={() => {
-                                                handleVariableTypeUpdate(
-                                                    activeDataset.dataset_id,
-                                                    variable.id,
-                                                    variableType
-                                                );
+                                            setDropdownOpen(
+                                                uiDropdownGroups.variableTypes,
+                                                null
+                                            );
+                                        }}
 
-                                                setDropdownOpen(
-                                                    uiDropdownGroups.variableTypes,
-                                                    null
-                                                );
-                                            }}
-                                        >
-                                            {
-                                                variableType[0].toUpperCase()
-                                                + variableType.slice(1)
-                                            }
-                                        </button>
-                                    ))}
+                                        label={
+                                            variableType[0].toUpperCase()
+                                            + variableType.slice(1)
+                                        }
+                                    />
+                                ))}
 
-                                </div>
-                            )}
-                        </div>
-                })}
+                            </DropdownMenu>
+                        </Dropdown>
+                    </div>
+                )}
             </SidebarListState>
         </WorkspaceSidebarSection>
 
         {isFilterModalOpen && activeDataset && (
-            <FilterModal
+            <CreateFilterModal
                 dataset={activeDataset}
                 onClose={() => setModalOpen(uiModalIds.addFilter, false)}
             />

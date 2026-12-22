@@ -2,12 +2,13 @@ import "./WorkspaceSidebar.css";
 
 import {useWorkspaceSidebarStore} from "../../../stores/workspaceSidebarStore.ts";
 
-import InputSource from "./InputSource/InputSource.tsx";
-import Datasets from "./Datasets/Datasets.tsx";
-import Variables from "./Variables/Variables.tsx";
-import Matrices from "./Matrices/Matrices.tsx";
-import Vectors from "./Vectors/Vectors.tsx";
-import Operations from "./Operations/Operations.tsx";
+import InputSourceSection from "./InputSourceSection/InputSourceSection.tsx";
+import DatasetsSection from "./DatasetsSection/DatasetsSection.tsx";
+import VariablesSection from "./VariablesSection/VariablesSection.tsx";
+import MatricesSection from "./MatricesSection/MatricesSection.tsx";
+import VectorsSection from "./VectorsSection/VectorsSection.tsx";
+import OperationsSection from "./OperationsSection/OperationsSection.tsx";
+
 
 export default function WorkspaceSidebar() {
     const currentInputSource = useWorkspaceSidebarStore(
@@ -15,19 +16,19 @@ export default function WorkspaceSidebar() {
     );
 
     return <aside className="workspace-sidebar">
-        <InputSource />
+        <InputSourceSection />
 
         {currentInputSource === 'dataset'
             ? <>
-                <Datasets />
-                <Variables />
+                <DatasetsSection />
+                <VariablesSection />
             </>
             : <>
-                <Matrices />
-                <Vectors />
+                <MatricesSection />
+                <VectorsSection />
             </>
         }
 
-        <Operations />
+        <OperationsSection />
     </aside>
 }

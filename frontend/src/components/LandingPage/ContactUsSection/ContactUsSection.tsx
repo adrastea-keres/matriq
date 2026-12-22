@@ -9,7 +9,7 @@ import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 
 import {Form, FormSubmit} from "../../utils/Form/Form.tsx";
 import {FormField} from "../../utils/Form/FormField.tsx";
-import {RadioInput, TextArea, TextBox} from "../../utils/Input/Input.tsx";
+import {RadioInput, TextAreaInput, TextBoxInput} from "../../utils/Input/Input.tsx";
 
 type InquiryType = "Say Hi" | "Get a Quote";
 
@@ -88,7 +88,7 @@ export default function ContactUsSection() {
                     </div>
 
                     <FormField htmlFor="name" label="Name">
-                        <TextBox
+                        <TextBoxInput
                             type="text"
                             id="name"
                             name="name"
@@ -97,7 +97,7 @@ export default function ContactUsSection() {
                     </FormField>
 
                     <FormField htmlFor="email" label="Email*">
-                        <TextBox
+                        <TextBoxInput
                             type="email"
                             id="email"
                             name="email"
@@ -107,7 +107,7 @@ export default function ContactUsSection() {
                     </FormField>
 
                     <FormField htmlFor="message" label="Message*">
-                        <TextArea
+                        <TextAreaInput
                             id="message"
                             name="message"
                             placeholder="Message"

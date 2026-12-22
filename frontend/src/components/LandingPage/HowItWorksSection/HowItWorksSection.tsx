@@ -14,7 +14,7 @@ const accordions: Accordion[] = [
         description: "Import your Excel or CSV file containing structured numerical data.",
     },
     {
-        title: "Choose Your Operations",
+        title: "Choose Your OperationsSection",
         description: "Select the statistical computations or linear algebra operations you want to perform.",
     },
     {

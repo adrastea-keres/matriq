@@ -1,4 +1,4 @@
-import "./Operations.css";
+import "./OperationsSection.css";
 
 import {useEffect} from "react";
 import {faPlus} from "@fortawesome/free-solid-svg-icons";
@@ -21,7 +21,7 @@ import {useDatasets} from "../../../../hooks/use-datasets.ts";
 import {useVectors} from "../../../../hooks/use-vectors.ts";
 import {useMatrices} from "../../../../hooks/use-matrices.ts";
 
-export default function Operations() {
+export default function OperationsSection() {
     // State management logic for the "Add Operation" modal.
     const isModalOpen = useUIStore(
         (state) => state.openModals[uiModalIds.addOperation] ?? false,
@@ -74,7 +74,10 @@ export default function Operations() {
                         && vectors?.length === 0
                         && matrices?.length === 0
                     }
-                    onClick={() => setModalOpen(uiModalIds.addOperation, true)}
+                    onClick={() => setModalOpen(
+                        uiModalIds.addOperation,
+                        true
+                    )}
                 >
                     <FontAwesomeIcon icon={faPlus} />
                 </Button>

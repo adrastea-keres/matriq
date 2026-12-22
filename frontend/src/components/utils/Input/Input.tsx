@@ -6,14 +6,14 @@ function getInputClassName(baseClassName: string, className?: string) {
     return `${baseClassName} ${className ?? ""}`.trim();
 }
 
-export function TextBox({className, ...props}: InputProps) {
+export function TextBoxInput({className, ...props}: InputProps) {
     return <input
         {...props}
         className={getInputClassName("input-textbox", className)}
     />;
 }
 
-export function TextArea({
+export function TextAreaInput({
     className,
     ...props
 }: React.ComponentPropsWithoutRef<"textarea">) {

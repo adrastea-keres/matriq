@@ -35,12 +35,13 @@ export function useOperationResults() {
     });
 }
 
-export function useCreateOperation() {
+export function useAddOperation() {
     const queryClient = useQueryClient();
 
     return useMutation({
         mutationFn: (request: OperationRequest) =>
-            operationService.createOperation(request),
+            operationService.addOperation(request),
+
         onSuccess: async () => {
             await queryClient.invalidateQueries({
                 queryKey: operationKeys.results(),

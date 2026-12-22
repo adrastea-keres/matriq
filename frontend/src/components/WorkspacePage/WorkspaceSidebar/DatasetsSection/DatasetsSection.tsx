@@ -1,4 +1,4 @@
-import "./Datasets.css";
+import "./DatasetsSection.css";
 
 import {useDatasets, useDeleteDataset} from "../../../../hooks/use-datasets.ts";
 import {Badge} from "../../../utils/Badge/Badge.tsx";
@@ -7,7 +7,7 @@ import SidebarListState from "../../../utils/SidebarListState/SidebarListState.t
 import ResourceRow from "../components/ResourceRow/ResourceRow.tsx";
 import WorkspaceSidebarSection from "../components/WorkspaceSidebarSection/WorkspaceSidebarSection.tsx";
 
-export default function Datasets() {
+export default function DatasetsSection() {
     // Used to display the list of uploaded datasets.
     const {
         data: datasets,

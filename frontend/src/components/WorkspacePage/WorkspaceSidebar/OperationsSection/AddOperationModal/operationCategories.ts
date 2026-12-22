@@ -18,5 +18,9 @@ export const operationCategories: Record<OperationDomainType, OperationCategoryT
         "decomposition",
         "transformation",
     ],
-    aggregation: ["non_grouped", "grouped", "window"],
+    aggregation: [
+        "non_grouped",
+        "grouped",
+        "window",
+    ],
 };

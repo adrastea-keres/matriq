@@ -1,5 +1,5 @@
-import OperationInputSelect from "./OperationInputSelect.tsx";
-import type {IInputSelectOption} from "./OperationInputSelect.tsx";
+import OperationDropdown from "./OperationDropdown.tsx";
+import type {IInputSelectOption} from "./OperationDropdown.tsx";
 import type {
     OperationCategoryType,
     OperationDomainType,
@@ -7,7 +7,7 @@ import type {
 import {operationCategories} from "./operationCategories.ts";
 import {toTitleCase} from "../../../../../utils.ts";
 import {FormField} from "../../../../utils/Form/FormField.tsx";
-import {TextBox} from "../../../../utils/Input/Input.tsx";
+import {TextBoxInput} from "../../../../utils/Input/Input.tsx";
 
 interface IOperationDefinitionOption {
     operation_id: string;
@@ -21,9 +21,11 @@ interface IOperationMetadataFields {
     description: string;
     domain: OperationDomainType;
     category: OperationCategoryType;
-    operationDefinition: string | null;
-    operationDefinitions: IOperationDefinitionOption[];
+
+    currentOperationDefinition: string | null;
+    operationDefinitionList: IOperationDefinitionOption[];
     operationEmptyMessage: string;
+
     onNameChange: (name: string) => void;
     onDescriptionChange: (description: string) => void;
     onCategorySelect: (category: OperationCategoryType) => void;
@@ -35,22 +37,28 @@ export default function OperationMetadataFields({
     description,
     domain,
     category,
-    operationDefinition,
-    operationDefinitions,
+
+    currentOperationDefinition,
+    operationDefinitionList,
     operationEmptyMessage,
+
     onNameChange,
     onDescriptionChange,
     onCategorySelect,
     onOperationSelect,
 }: IOperationMetadataFields) {
+    // Basically just a transformation into an object containing value and label.
+    // Didn't really know you could use map this way, but here we are.
     const categoryOptions: IInputSelectOption<OperationCategoryType>[]
         = operationCategories[domain].map((currentCategory) => ({
             value: currentCategory,
             label: toTitleCase(currentCategory),
         }));
 
-    // The operation list follows the selected category; stale selections are cleared by the caller.
-    const operationOptions: IInputSelectOption<string>[] = operationDefinitions
+
+
+    // Basically just select definitions matching the selected category.
+    const operationOptions: IInputSelectOption<string>[] = operationDefinitionList
         .filter((definition) => definition.category === category)
         .map((definition) => ({
             value: definition.operation_id,
@@ -58,35 +66,43 @@ export default function OperationMetadataFields({
             description: definition.description,
         }));
 
+
+
     return <div className="input-group">
         <div className="input-group input-group-row">
             <FormField htmlFor="operation-name" label="Operation name:">
-                <TextBox
+                <TextBoxInput
                     id="operation-name"
                     placeholder="e.g. Study results"
                     type="text"
                     required
                     value={name}
-                    onChange={(event) => onNameChange(event.target.value)}
+                    onChange={
+                        (e) =>
+                            onNameChange(e.target.value)
+                    }
                 />
             </FormField>
 
             <FormField htmlFor="operation-description" label="Description:">
-                <TextBox
+                <TextBoxInput
                     id="operation-description"
                     placeholder="Briefly describe this operation"
                     type="text"
                     required
                     value={description}
-                    onChange={(event) => onDescriptionChange(event.target.value)}
+                    onChange={
+                        (e) =>
+                            onDescriptionChange(e.target.value)
+                    }
                 />
             </FormField>
         </div>
 
         <div className="input-group input-group-row">
             <FormField label="Category:">
-                <OperationInputSelect
-                    options={categoryOptions}
+                <OperationDropdown<OperationCategoryType>
+                    dropdownOptions={categoryOptions}
                     value={category}
                     placeholder="Choose a category"
                     emptyMessage="No categories available"
@@ -95,9 +111,9 @@ export default function OperationMetadataFields({
             </FormField>
 
             <FormField label="Operation:">
-                <OperationInputSelect
-                    options={operationOptions}
-                    value={operationDefinition}
+                <OperationDropdown
+                    dropdownOptions={operationOptions}
+                    value={currentOperationDefinition}
                     placeholder="Choose an operation"
                     emptyMessage={operationEmptyMessage}
                     onSelect={onOperationSelect}

@@ -8,7 +8,7 @@ import {Form, FormSubmit} from "../../../../utils/Form/Form.tsx";
 import {useUploadDataset} from "../../../../../hooks/use-datasets.ts";
 import Banner from "../../../../utils/Banner/Banner.tsx";
 import {FormField} from "../../../../utils/Form/FormField.tsx";
-import {FileInput, TextBox} from "../../../../utils/Input/Input.tsx";
+import {FileInput, TextBoxInput} from "../../../../utils/Input/Input.tsx";
 import {getRequestErrorMessage} from "../../../../../utils.ts";
 
 
@@ -25,7 +25,7 @@ function isValidFile(file: File) {
     );
 }
 
-export default function DatasetInputSourceModal({onClose}: IInputSourceModal) {
+export default function UploadDatasetModal({onClose}: IInputSourceModal) {
     // Form state
     const [file, setFile] = useState<File | null>(null);
     const [title, setTitle] = useState("");
@@ -87,7 +87,7 @@ export default function DatasetInputSourceModal({onClose}: IInputSourceModal) {
                 </FormField>
 
                 <FormField htmlFor="file-title" label="Dataset title:">
-                    <TextBox
+                    <TextBoxInput
                         type="text"
                         id="file-title"
                         placeholder="e.g. Study results"

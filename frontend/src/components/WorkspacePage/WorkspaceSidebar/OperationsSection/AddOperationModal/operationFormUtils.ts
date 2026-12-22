@@ -11,24 +11,19 @@ import {getMinimumOperandCount} from "../../../../../utils.ts";
 
 export type OperandInputType = "variable" | "vector" | "matrix" | "scalar";
 
-interface IBuildOperationRequest {
-    name: string;
-    description: string;
-    domain: OperationDomainType;
-    category: OperationCategoryType;
-    definition: {
-        operation_id: string;
-        operands: OperationDefinitionOperand[];
-    };
-    operandValues: Record<number, string[]>;
-    activeDatasetId: string | null;
-}
 
-type OperationRequestBuildResult
-    = {request: OperationRequest; error: null}
-    | {request: null; error: string};
+// The backend uses different kinds of input types:
+    // The one with multiple variable types are
+    // used by the operand definitions themselves,
+    // represented in the backend as OperandType.
+    // The reason why it differentiates different
+    // variable types is that an operation might
+    // only specifically accept one type variable.
 
-export function getOperandInputType(type: string): OperandInputType | null {
+    // The one with one variable type is used for
+    // constructing the OperationRequest sent to the backend,
+    // represented in the backend as OperationRequestOperandType.
+export function getOperandType(type: string): OperandInputType | null {
     switch (type.toLowerCase()) {
     case "any_var":
     case "identifier_var":
@@ -46,15 +41,29 @@ export function getOperandInputType(type: string): OperandInputType | null {
     }
 }
 
+
+
+// Creates the initial input values for every
+// operand in an operation based on its definition.
 export function createInitialOperandValues(
     operands: OperationDefinitionOperand[],
 ): Record<number, string[]> {
+
+    // Basically just loop through all operands,
+    // then convert the resulting [key, value]
+    // array into a key: value pair.
     return Object.fromEntries(operands.map((operand, index) => {
-        const defaultValue = getOperandInputType(operand.type) === "scalar"
+
+        // Get the default value if there's one specified.
+        // Default to a string otherwise because... HTML.
+        const defaultValue = getOperandType(operand.type) === "scalar"
             && operand.value_default !== null
             ? String(operand.value_default)
             : "";
 
+        // Some operands can have a specified operand_min,
+        // which are immediately displayed in the UI,
+        // so we'll also have to prefill them.
         return [
             index,
             Array.from(
@@ -65,24 +74,36 @@ export function createInitialOperandValues(
     }));
 }
 
+
+
 export function getVisibleOperandCount(
     operand: OperationDefinitionOperand,
     values: string[],
 ): number {
     const minimum = getMinimumOperandCount(operand);
+
+    // If it's null, then there is no upper limit,
+    // otherwise, it's at least the minimum.
     const maximum = operand.operand_max === null
         ? Number.POSITIVE_INFINITY
         : Math.max(minimum, operand.operand_max);
+
+    // Checks if the specified required/minimum values
+    // have already been prefilled with default values.
     const requiredValuesComplete = values
         .slice(0, minimum)
         .every((value) => value?.trim().length > 0);
 
-    if (!requiredValuesComplete) {
-        return minimum;
-    }
+    // If not, then the user has to fill those first.
+    if (!requiredValuesComplete) return minimum;
 
-    // Reveal one extra optional slot at a time, only after the previous optional slot is filled.
+    // Reveal one extra optional slot at a time, only
+    // after the previous optional slot is filled.
+    // I'm not actually sure if the backend is actually
+    // structured to even allow prefilling optional fields,
+    // but I'm pretty sure it isn't, so this is useless.
     let completedOptionalCount = 0;
+
     while (
         values[minimum + completedOptionalCount]?.trim().length > 0
         && minimum + completedOptionalCount < maximum
@@ -90,10 +111,41 @@ export function getVisibleOperandCount(
         completedOptionalCount += 1;
     }
 
+    // The +1 is there for an additional empty optional field.
+    // Enforce that the no. of visible fields never exceeds
+    // the maximum allowed operand count, even if the backend
+    // states otherwise, but that scenario is rarer than a donkey
+    // travelling to Quezon City just to eat my sandwich.
     return Math.min(maximum, minimum + completedOptionalCount + 1);
 }
 
-export function buildOperationRequest({
+
+
+
+interface IBuildOperationRequest {
+    name: string;
+    description: string;
+    domain: OperationDomainType;
+    category: OperationCategoryType;
+    definition: {
+        operation_id: string;
+        operands: OperationDefinitionOperand[];
+    };
+    operandValues: Record<number, string[]>;
+    activeDatasetId: string | null;
+}
+
+type AddOperationRequestBuildResult
+    = {
+        request: OperationRequest;
+        error: null;
+    }
+    | {
+        request: null;
+        error: string;
+    };
+
+export function buildAddOperationRequest({
     name,
     description,
     domain,
@@ -101,11 +153,11 @@ export function buildOperationRequest({
     definition,
     operandValues,
     activeDatasetId,
-}: IBuildOperationRequest): OperationRequestBuildResult {
+}: IBuildOperationRequest): AddOperationRequestBuildResult {
     const operands: OperationRequestOperand[] = [];
 
     for (const [groupIndex, operand] of definition.operands.entries()) {
-        const inputType = getOperandInputType(operand.type);
+        const inputType = getOperandType(operand.type);
 
         if (inputType === null) {
             return {
@@ -120,16 +172,24 @@ export function buildOperationRequest({
         const visibleCount = getVisibleOperandCount(operand, values);
 
         for (let inputIndex = 0; inputIndex < visibleCount; inputIndex += 1) {
+
+            // Weird stuff here: if a field was prefilled with a default value
+            // but the user explicitly deletes it, it just fills it back lmao.
             const rawValue = values[inputIndex]
                 ?? (inputType === "scalar" && operand.value_default !== null
                     ? String(operand.value_default)
                     : "");
+
             const isRequired = inputIndex < minimum;
 
             if (rawValue.trim().length === 0) {
                 if (isRequired) {
-                    return {request: null, error: `Choose a value for ${operand.label}.`};
+                    return {
+                        request: null,
+                        error: `Choose a value for ${operand.label}.`,
+                    };
                 }
+
                 continue;
             }
 
@@ -137,8 +197,12 @@ export function buildOperationRequest({
                 const scalarValue = Number(rawValue);
                 const isExclusive = operand.value_exclusive === true;
 
+                // Just a bunch of boundary checking code.
                 if (!Number.isFinite(scalarValue)) {
-                    return {request: null, error: `Enter a number for ${operand.label}.`};
+                    return {
+                        request: null,
+                        error: `Enter a number for ${operand.label}.`,
+                    };
                 }
 
                 if (
@@ -167,7 +231,11 @@ export function buildOperationRequest({
                     };
                 }
 
-                operands.push({type: "scalar", value: scalarValue});
+                operands.push({
+                    type: "scalar",
+                    value: scalarValue,
+                });
+
                 continue;
             }
 
@@ -188,7 +256,11 @@ export function buildOperationRequest({
                 continue;
             }
 
-            operands.push({type: inputType, value: rawValue});
+            // For matrices and vectors, we don't need to check anything.
+            operands.push({
+                type: inputType,
+                value: rawValue
+            });
         }
     }
 

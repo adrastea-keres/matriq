@@ -29,19 +29,9 @@ class OperandType(StrEnum):
 class OperandConstraint(StrEnum):
     # Matrix constraints
     SQUARE                  = auto()
-    INVERTIBLE              = auto()
-    SINGULAR                = auto()
-    SYMMETRIC               = auto()
-    DIAGONAL                = auto()
-    LOWER_TRIANGULAR        = auto()
-    UPPER_TRIANGULAR        = auto()
 
     # Vector constraints
-    NON_EMPTY               = auto()
     NON_ZERO                = auto()
-    NORMALIZED              = auto()
-    UNIT_VECTOR             = auto()
-    LINEARLY_INDEPENDENT    = auto()
 
 
 class OperationOperand(BaseModel):

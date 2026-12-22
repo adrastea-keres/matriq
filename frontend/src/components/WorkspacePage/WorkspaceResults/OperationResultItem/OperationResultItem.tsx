@@ -1,4 +1,4 @@
-import "./ResultItem.css";
+import "./OperationResultItem.css";
 import type {OperationResultItem} from "../../../../schemas/operationSchemas.ts";
 import Banner from "../../../utils/Banner/Banner.tsx";
 import {faCircleInfo} from "@fortawesome/free-solid-svg-icons";
@@ -39,7 +39,7 @@ interface IResultItem {
     resultItem: OperationResultItem;
 }
 
-export default function ResultItem({resultItem}: IResultItem) {
+export default function OperationResultItem({resultItem}: IResultItem) {
     const isTabular = resultItem.type === "table"
         || resultItem.type === "categorical_vector";
 

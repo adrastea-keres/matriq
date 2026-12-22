@@ -41,6 +41,13 @@ export const useUIStore = create<UIStore>((set) => ({
     toggleDropdown: (groupId, dropdownId) => set((state) => ({
         openDropdowns: {
             ...state.openDropdowns,
+            // [groupId] is a computed property name, so if
+            // groupId === "navigation", then it becomes
+            // "navigation: ...", or something like that.
+
+            // If the currently open dropdown matches the
+            // clicked dropdown, then set it to null (close it).
+            // Otherwise, set it to dropdownId (open it).
             [groupId]: state.openDropdowns[groupId] === dropdownId
                 ? null
                 : dropdownId,

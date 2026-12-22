@@ -18,12 +18,16 @@ export function arrayToLatex(array: MathArray, precision?: number): string {
     return `\\begin{bmatrix}${body}\\end{bmatrix}`;
 }
 
+
+
 export function toTitleCase(value: string): string {
     return value
         .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
         .replace(/[_-]+/g, " ")
         .replace(/\b\w/g, (character) => character.toUpperCase());
 }
+
+
 
 export function getMinimumOperandCount(operand: {operand_min: number | null}): number {
     return Math.max(0, operand.operand_min ?? 0);
@@ -42,6 +46,8 @@ export class ApiResponseError extends Error {
         this.detail = detail;
     }
 }
+
+
 
 export async function throwIfResponseNotOk(response: Response): Promise<void> {
     if (response.ok) return;
@@ -62,10 +68,13 @@ export async function throwIfResponseNotOk(response: Response): Promise<void> {
         }
     } catch {
         // Some server errors have no JSON response body.
+        // ? So what the hell are we supposed to do here?
     }
 
     throw new ApiResponseError(response.status, detail);
 }
+
+
 
 export function getRequestErrorMessage(error: unknown, action: string): string {
     if (error instanceof TypeError) {

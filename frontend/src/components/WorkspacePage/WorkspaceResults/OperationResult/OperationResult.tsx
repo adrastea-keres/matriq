@@ -1,6 +1,6 @@
 import "./OperationResult.css";
 import type {OperationResult} from "../../../../schemas/operationSchemas.ts";
-import ResultItem from "../ResultItem/ResultItem.tsx";
+import OperationResultItem from "../OperationResultItem/OperationResultItem.tsx";
 import {toTitleCase} from "../../../../utils.ts";
 import {Badge} from "../../../utils/Badge/Badge.tsx";
 import {faXmark} from "@fortawesome/free-solid-svg-icons";
@@ -76,7 +76,7 @@ export default function OperationResult({operationResult}: IOperationResult) {
 
         <div className="operation-result-items">
             {operationResult.result_items.map((resultItem) => (
-                <ResultItem
+                <OperationResultItem
                     key={resultItem.id}
                     resultItem={resultItem}
                 />

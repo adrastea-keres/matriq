@@ -1,4 +1,4 @@
-import "./Vectors.css";
+import "./VectorsSection.css";
 
 import {useEffect} from "react";
 import {useDeleteVector, useVectors} from "../../../../hooks/use-vectors.ts";
@@ -12,7 +12,7 @@ import WorkspaceSidebarSection from "../components/WorkspaceSidebarSection/Works
 
 
 
-export default function Vectors() {
+export default function VectorsSection() {
     // State management logic for vector data preview.
     const openDropdownId = useUIStore(
         (state) => state.openDropdowns[uiDropdownGroups.vectors] ?? null,

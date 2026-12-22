@@ -1,4 +1,4 @@
-import "./FilterModal.css";
+import "./CreateFilterModal.css";
 
 import {useState} from "react";
 
@@ -20,8 +20,8 @@ import {ButtonGroup, ButtonGroupItem} from "../../../../utils/ButtonGroup/Button
 import {Form, FormSubmit} from "../../../../utils/Form/Form.tsx";
 import {FormField} from "../../../../utils/Form/FormField.tsx";
 import Modal from "../../../../utils/Modal/Modal.tsx";
-import OperationInputSelect from "../../Operations/AddOperationModal/OperationInputSelect.tsx";
-import {TextArea, TextBox} from "../../../../utils/Input/Input.tsx";
+import OperationDropdown from "../../OperationsSection/AddOperationModal/OperationDropdown.tsx";
+import {TextAreaInput, TextBoxInput} from "../../../../utils/Input/Input.tsx";
 import {getRequestErrorMessage} from "../../../../../utils.ts";
 
 interface IFilterModal {
@@ -47,7 +47,7 @@ const numericValueOperators: FilterValueOperator[] = [
     "less_than_equal_to",
 ];
 
-export default function FilterModal({dataset, onClose}: IFilterModal) {
+export default function CreateFilterModal({dataset, onClose}: IFilterModal) {
     // Form state
     const [name, setName] = useState("");
     const [variableId, setVariableId] = useState("");
@@ -190,7 +190,7 @@ export default function FilterModal({dataset, onClose}: IFilterModal) {
         <Form onSubmit={handleSubmit}>
             <div className="input-group">
                 <FormField htmlFor="filter-name" label="Filter name:">
-                    <TextBox
+                    <TextBoxInput
                         type="text"
                         id="filter-name"
                         placeholder="e.g. High-scoring observations"
@@ -203,7 +203,7 @@ export default function FilterModal({dataset, onClose}: IFilterModal) {
                 <FormField htmlFor="filter-variable" label="Variable:">
 
                     <div className="filter-custom-select">
-                        <OperationInputSelect
+                        <OperationDropdown
                             id="filter-variable"
                             options={
                                 dataset.metadata.variables.map((variable) => ({
@@ -260,7 +260,7 @@ export default function FilterModal({dataset, onClose}: IFilterModal) {
                 <div className="input-group">
                     <FormField htmlFor="filter-operator" label="Operator:">
                         <div className="filter-custom-select">
-                            <OperationInputSelect
+                            <OperationDropdown
                                 id="filter-operator"
                                 options={valueOperators}
                                 value={operator}
@@ -272,7 +272,7 @@ export default function FilterModal({dataset, onClose}: IFilterModal) {
                     </FormField>
 
                     <FormField htmlFor="filter-values" label="Match values (comma-separated):">
-                        <TextArea
+                        <TextAreaInput
                             id="filter-values"
                             placeholder="e.g. 1, 2, 3 or category names"
                             value={values}
@@ -285,7 +285,7 @@ export default function FilterModal({dataset, onClose}: IFilterModal) {
 
                 <div className="input-group input-group-row">
                     <FormField htmlFor="filter-minimum" label="Minimum value:">
-                        <TextBox
+                        <TextBoxInput
                             type="number"
                             step="any"
                             id="filter-minimum"
@@ -296,7 +296,7 @@ export default function FilterModal({dataset, onClose}: IFilterModal) {
                     </FormField>
 
                     <FormField htmlFor="filter-maximum" label="Maximum value:">
-                        <TextBox
+                        <TextBoxInput
                             type="number"
                             step="any"
                             id="filter-maximum"

@@ -1,4 +1,4 @@
-import "./InputSource.css";
+import "./InputSourceSection.css";
 
 import {useEffect} from "react";
 
@@ -12,10 +12,10 @@ import {uiModalIds, useUIStore} from "../../../../stores/uiStore.ts";
 import {Button} from "../../../utils/Button/Button.tsx";
 import {ButtonGroup, ButtonGroupItem} from "../../../utils/ButtonGroup/ButtonGroup.tsx";
 import WorkspaceSidebarSection from "../components/WorkspaceSidebarSection/WorkspaceSidebarSection.tsx";
-import DatasetInputSourceModal from "./InputSourceModal/DatasetInputSourceModal.tsx";
-import MatrixVectorInputSourceModal from "./InputSourceModal/MatrixVectorInputSourceModal.tsx";
+import UploadDatasetModal from "./InputSourceModal/UploadDatasetModal.tsx";
+import CreateMatrixVectorModal from "./InputSourceModal/CreateMatrixVectorModal.tsx";
 
-export default function InputSource() {
+export default function InputSourceSection() {
     // State management logic for the "Input Source" modal.
     const isModalOpen = useUIStore(
         (state) => state.openModals[uiModalIds.inputSource] ?? false,
@@ -89,14 +89,14 @@ export default function InputSource() {
 
         {isModalOpen && (
             currentInputSource === 'dataset'
-                ? <DatasetInputSourceModal
+                ? <UploadDatasetModal
                     onClose={() => setModalOpen(
                         uiModalIds.inputSource,
                         false
                     )}
                 />
 
-                : <MatrixVectorInputSourceModal
+                : <CreateMatrixVectorModal
                     onClose={() => setModalOpen(
                         uiModalIds.inputSource,
                         false

@@ -1,4 +1,4 @@
-import "./Matrices.css";
+import "./MatricesSection.css";
 
 import {useEffect} from "react";
 import {useDeleteMatrix, useMatrices} from "../../../../hooks/use-matrices.ts";
@@ -10,7 +10,7 @@ import ResourceDataPreview from "../components/ResourceDataPreview/ResourceDataP
 import ResourceRow from "../components/ResourceRow/ResourceRow.tsx";
 import WorkspaceSidebarSection from "../components/WorkspaceSidebarSection/WorkspaceSidebarSection.tsx";
 
-export default function Matrices() {
+export default function MatricesSection() {
     // State management logic for matrix data preview.
     const openDropdownId = useUIStore(
         (state) => state.openDropdowns[uiDropdownGroups.matrices] ?? null,

@@ -18,7 +18,7 @@ import {useCreateVector} from "../../../../../hooks/use-vectors.ts";
 import Banner from "../../../../utils/Banner/Banner.tsx";
 import {ButtonGroup, ButtonGroupItem} from "../../../../utils/ButtonGroup/ButtonGroup.tsx";
 import {FormField} from "../../../../utils/Form/FormField.tsx";
-import {TextArea, TextBox} from "../../../../utils/Input/Input.tsx";
+import {TextAreaInput, TextBoxInput} from "../../../../utils/Input/Input.tsx";
 import {getRequestErrorMessage} from "../../../../../utils.ts";
 
 
@@ -36,7 +36,7 @@ function parseCommaSeparatedNumbers(input: string): number[] | null {
     return numbers.every(Number.isFinite) ? numbers : null;
 }
 
-export default function MatrixVectorInputSourceModal({onClose}: IInputSourceModal) {
+export default function CreateMatrixVectorModal({onClose}: IInputSourceModal) {
     // Form state
     const [values, setValues] = useState("");
     const [name, setName] = useState("");
@@ -127,7 +127,11 @@ export default function MatrixVectorInputSourceModal({onClose}: IInputSourceModa
 
 
     return <Modal
-        header={`Create ${currentMatrixVector === 'matrix' ? "matrix" : "vector"}`}
+        header={`Create ${
+            currentMatrixVector === 'matrix'
+                ? "matrix"
+                : "vector"
+        }`}
         subHeader={currentMatrixVector === 'matrix'
             ? "Enter numeric values separated by commas, with each row on a new line."
             : "Enter numeric values separated by commas."
@@ -171,7 +175,7 @@ export default function MatrixVectorInputSourceModal({onClose}: IInputSourceModa
                     } name:`}
                 >
 
-                    <TextBox
+                    <TextBoxInput
                         type="text"
                         id="name"
                         placeholder={currentMatrixVector === 'matrix'
@@ -197,7 +201,7 @@ export default function MatrixVectorInputSourceModal({onClose}: IInputSourceModa
                     }
                 >
 
-                    <TextArea
+                    <TextAreaInput
                         id="values"
                         placeholder={
                             currentMatrixVector === 'matrix'
