@@ -15,8 +15,6 @@ from app.schemas.dataset_schemas import (
     GetDatasetResponse,
     UploadDatasetRequest,
     UploadDatasetResponse,
-    UpdateDatasetResponse,
-    UpdateDatasetRequest,
     UpdateDatasetVariableRequest,
     UpdateDatasetVariableResponse,
 )
@@ -35,7 +33,7 @@ async def get_datasets(
 ) -> list[GetDatasetResponse]:
     return [
         GetDatasetResponse(
-            dataset_id=dataset.id,
+            dataset_id=dataset.dataset_id,
             title=dataset.title,
             metadata=dataset.metadata,
         )
@@ -187,41 +185,11 @@ async def upload_dataset(
     )
 
     # Store dataset.
-    dataset_store.add(dataset.id, dataset)
+    dataset_store.add(dataset.dataset_id, dataset)
 
     return UploadDatasetResponse(
-        dataset_id=dataset.id,
+        dataset_id=dataset.dataset_id,
         metadata=dataset.metadata,
-    )
-
-
-
-
-
-
-
-
-
-async def update_dataset(
-        dataset_id: UUID,
-        request: UpdateDatasetRequest,
-        dataset_store: ResourceStore[Dataset]
-) -> UpdateDatasetResponse:
-    dataset = dataset_store.get(dataset_id)
-    if dataset is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Dataset not found."
-        )
-
-    if request.title is not None:
-        dataset.title = request.title
-
-    updated_dataset = dataset_store.update(dataset.id, dataset)
-    assert isinstance(updated_dataset, Dataset)
-
-    return UpdateDatasetResponse(
-        dataset_id=updated_dataset.id,
     )
 
 
@@ -266,7 +234,7 @@ async def update_dataset_variable(
     assert isinstance(updated_dataset, Dataset)
 
     return UpdateDatasetVariableResponse(
-        dataset_id=updated_dataset.id,
+        dataset_id=updated_dataset.dataset_id,
         variable_id=variable.id,
     )
 

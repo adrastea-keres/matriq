@@ -15,7 +15,7 @@ class VectorMetadata(BaseModel):
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class Vector(NumpyArrayModel):
-    id: UUID = Field(default_factory=uuid4)
+    vector_id: UUID = Field(default_factory=uuid4)
     name: str
     data: np.ndarray
     metadata: VectorMetadata
@@ -43,20 +43,6 @@ class CreateVectorRequest(BaseModel):
     data: str
 
 class CreateVectorResponse(BaseModel):
-    vector_id: UUID
-    data: list[int | float]
-    metadata: VectorMetadata
-
-
-
-
-
-
-class UpdateVectorRequest(BaseModel):
-    name: str
-    data: str
-
-class UpdateVectorResponse(BaseModel):
     vector_id: UUID
     data: list[int | float]
     metadata: VectorMetadata

@@ -1,7 +1,7 @@
 import type {Dataset} from "../../../../../schemas/datasetSchemas.ts";
 import type {Matrix} from "../../../../../schemas/matrixSchemas.ts";
 import type {Vector} from "../../../../../schemas/vectorSchemas.ts";
-import type {OperationDefinitionOperand} from "../../../../../schemas/operationSchemas.ts";
+import type {OperandGroupDefinition} from "../../../../../schemas/operationSchemas.ts";
 import {getMinimumOperandCount} from "../../../../../utils.ts";
 import {
     getOperandType,
@@ -11,7 +11,7 @@ import OperationOperandInput from "./OperationOperandInput.tsx";
 import type {IInputSelectOption} from "./OperationDropdown.tsx";
 
 interface IOperationOperandGroup {
-    operand: OperationDefinitionOperand;
+    operand: OperandGroupDefinition;
     groupIndex: number;
     values: string[];
 
@@ -25,7 +25,7 @@ interface IOperationOperandGroup {
         groupIndex: number,
         inputIndex: number,
         value: string,
-        operand: OperationDefinitionOperand,
+        operand: OperandGroupDefinition,
     ) => void;
 }
 

@@ -1,8 +1,8 @@
 import numpy as np
 
 from app.schemas.operation_schemas.operation_operands import (
-    OperandType,
-    OperationOperand,
+    OperandGroupType,
+    OperandGroupDefinition,
 )
 from app.schemas.operation_schemas.operation_definition import (
     OperationDomain,
@@ -122,8 +122,8 @@ STATISTICS_MULTIVARIATE_ANALYSIS_OPERATIONS: list[OperationDefinition] = [
         associated_function=calculate_covariance_matrix,
 
         operands=[
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
                 operand_min=2,
                 operand_max=None,
             ),
@@ -142,8 +142,8 @@ STATISTICS_MULTIVARIATE_ANALYSIS_OPERATIONS: list[OperationDefinition] = [
         associated_function=calculate_correlation_matrix,
 
         operands=[
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
                 operand_min=2,
                 operand_max=None,
             ),
@@ -162,8 +162,8 @@ STATISTICS_MULTIVARIATE_ANALYSIS_OPERATIONS: list[OperationDefinition] = [
         associated_function=standardize_columns,
 
         operands=[
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
                 operand_min=1,
                 operand_max=None,
             ),
@@ -182,14 +182,14 @@ STATISTICS_MULTIVARIATE_ANALYSIS_OPERATIONS: list[OperationDefinition] = [
         associated_function=perform_pca,
 
         operands=[
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
                 operand_min=2,
                 operand_max=None,
             ),
-            OperationOperand(
+            OperandGroupDefinition(
                 label="Number of principal components",
-                type=OperandType.SCALAR,
+                type=OperandGroupType.SCALAR,
                 value_min=1,
             ),
         ],

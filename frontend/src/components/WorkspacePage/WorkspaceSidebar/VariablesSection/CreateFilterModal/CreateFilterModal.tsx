@@ -1,5 +1,3 @@
-import "./CreateFilterModal.css";
-
 import {useState} from "react";
 
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
@@ -66,6 +64,8 @@ export default function CreateFilterModal({dataset, onClose}: IFilterModal) {
     const selectedVariable = dataset.metadata.variables.find(
         (variable) => variable.id === variableId,
     );
+
+
 
     function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
         e.preventDefault();
@@ -180,6 +180,9 @@ export default function CreateFilterModal({dataset, onClose}: IFilterModal) {
             },
         );
     }
+
+
+
 
     return <Modal
         header="Create filter"

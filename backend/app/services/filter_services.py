@@ -158,8 +158,8 @@ async def get_filters(
 
     return [
         GetFilterResponse(
-            dataset_id=dataset.id,
-            filter_id=dataset_filter.id,
+            dataset_id=dataset.dataset_id,
+            filter_id=dataset_filter.filter_id,
             name=dataset_filter.name,
             excludes=dataset_filter.excludes,
             conditions=dataset_filter.conditions,
@@ -203,7 +203,7 @@ async def create_filter(
 
     dataset.filters.append(dataset_filter)
 
-    dataset = dataset_store.update(dataset.id, dataset)
+    dataset = dataset_store.update(dataset.dataset_id, dataset)
     if dataset is None:
         raise HTTPException(
             status_code=404,
@@ -211,8 +211,8 @@ async def create_filter(
         )
 
     return CreateFilterResponse(
-        dataset_id=dataset.id,
-        filter_id=dataset_filter.id,
+        dataset_id=dataset.dataset_id,
+        filter_id=dataset_filter.filter_id,
         metadata=dataset_filter.metadata,
     )
 
@@ -229,11 +229,11 @@ def update_dataset_filters(
         dataset_store: ResourceStore[Dataset],
 ) -> Dataset:
     for i, f in enumerate(dataset.filters):
-        if f.id == dataset_filter.id:
+        if f.filter_id == dataset_filter.filter_id:
             dataset.filters[i] = dataset_filter
             break
 
-    updated_dataset = dataset_store.update(dataset.id, dataset)
+    updated_dataset = dataset_store.update(dataset.dataset_id, dataset)
     if updated_dataset is None:
         raise HTTPException(
             status_code=404,
@@ -282,8 +282,8 @@ async def update_filter(
     )
 
     return UpdateFilterResponse(
-        dataset_id=updated_dataset.id,
-        filter_id=dataset_filter.id,
+        dataset_id=updated_dataset.dataset_id,
+        filter_id=dataset_filter.filter_id,
     )
 
 
@@ -304,7 +304,7 @@ async def delete_filter(
 
     dataset.filters = [
         f for f in  dataset.filters
-        if f.id != filter_id
+        if f.filter_id != filter_id
     ]
 
     if len(dataset.filters) == original_filter_count:

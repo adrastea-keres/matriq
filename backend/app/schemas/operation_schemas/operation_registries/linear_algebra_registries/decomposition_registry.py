@@ -2,9 +2,9 @@ import numpy as np
 from scipy import linalg
 
 from app.schemas.operation_schemas.operation_operands import (
-    OperandType,
-    OperationOperand,
-    OperandConstraint,
+    OperandGroupType,
+    OperandGroupDefinition,
+    OperandGroupConstraint,
 )
 from app.schemas.operation_schemas.operation_definition import (
     OperationDomain,
@@ -146,8 +146,8 @@ LINEAR_ALGEBRA_DECOMPOSITION_OPERATIONS: list[OperationDefinition] = [
         associated_function=lu_decomposition,
 
         operands=[
-            OperationOperand(
-                type=OperandType.MATRIX,
+            OperandGroupDefinition(
+                type=OperandGroupType.MATRIX,
             ),
         ],
     ),
@@ -164,8 +164,8 @@ LINEAR_ALGEBRA_DECOMPOSITION_OPERATIONS: list[OperationDefinition] = [
         associated_function=qr_decomposition,
 
         operands=[
-            OperationOperand(
-                type=OperandType.MATRIX,
+            OperandGroupDefinition(
+                type=OperandGroupType.MATRIX,
             ),
         ],
     ),
@@ -182,9 +182,9 @@ LINEAR_ALGEBRA_DECOMPOSITION_OPERATIONS: list[OperationDefinition] = [
         associated_function=cholesky_decomposition,
 
         operands=[
-            OperationOperand(
-                type=OperandType.MATRIX,
-                constraints=[OperandConstraint.SQUARE],
+            OperandGroupDefinition(
+                type=OperandGroupType.MATRIX,
+                constraints=[OperandGroupConstraint.SQUARE],
             ),
         ],
     ),
@@ -201,8 +201,8 @@ LINEAR_ALGEBRA_DECOMPOSITION_OPERATIONS: list[OperationDefinition] = [
         associated_function=singular_value_decomposition,
 
         operands=[
-            OperationOperand(
-                type=OperandType.MATRIX,
+            OperandGroupDefinition(
+                type=OperandGroupType.MATRIX,
             ),
         ],
     ),
@@ -219,9 +219,9 @@ LINEAR_ALGEBRA_DECOMPOSITION_OPERATIONS: list[OperationDefinition] = [
         associated_function=eigenvalues,
 
         operands=[
-            OperationOperand(
-                type=OperandType.MATRIX,
-                constraints=[OperandConstraint.SQUARE],
+            OperandGroupDefinition(
+                type=OperandGroupType.MATRIX,
+                constraints=[OperandGroupConstraint.SQUARE],
             ),
         ],
     ),
@@ -238,9 +238,9 @@ LINEAR_ALGEBRA_DECOMPOSITION_OPERATIONS: list[OperationDefinition] = [
         associated_function=eigenvectors,
 
         operands=[
-            OperationOperand(
-                type=OperandType.MATRIX,
-                constraints=[OperandConstraint.SQUARE],
+            OperandGroupDefinition(
+                type=OperandGroupType.MATRIX,
+                constraints=[OperandGroupConstraint.SQUARE],
             ),
         ],
     ),
@@ -257,9 +257,9 @@ LINEAR_ALGEBRA_DECOMPOSITION_OPERATIONS: list[OperationDefinition] = [
         associated_function=eigen_decomposition,
 
         operands=[
-            OperationOperand(
-                type=OperandType.MATRIX,
-                constraints=[OperandConstraint.SQUARE],
+            OperandGroupDefinition(
+                type=OperandGroupType.MATRIX,
+                constraints=[OperandGroupConstraint.SQUARE],
             ),
         ],
     ),
@@ -276,8 +276,8 @@ LINEAR_ALGEBRA_DECOMPOSITION_OPERATIONS: list[OperationDefinition] = [
         associated_function=polar_decomposition,
 
         operands=[
-            OperationOperand(
-                type=OperandType.MATRIX,
+            OperandGroupDefinition(
+                type=OperandGroupType.MATRIX,
             ),
         ],
     ),
@@ -294,9 +294,9 @@ LINEAR_ALGEBRA_DECOMPOSITION_OPERATIONS: list[OperationDefinition] = [
         associated_function=schur_decomposition,
 
         operands=[
-            OperationOperand(
-                type=OperandType.MATRIX,
-                constraints=[OperandConstraint.SQUARE],
+            OperandGroupDefinition(
+                type=OperandGroupType.MATRIX,
+                constraints=[OperandGroupConstraint.SQUARE],
             ),
         ],
     ),

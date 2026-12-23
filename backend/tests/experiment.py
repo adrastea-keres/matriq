@@ -10,8 +10,8 @@ from app.schemas.dataset_schemas import Dataset, DatasetMetadata, DatasetVariabl
 from app.schemas.operation_schemas.operation_definition import (
     LinearAlgebraCategory,
     OperationDomain,
-    OperationRequest,
-    OperationRequestOperand,
+    AddOperationRequest,
+    AddOperationRequestOperand,
     StatisticalCategory,
 )
 
@@ -30,7 +30,7 @@ class OperationEndpointExamples(unittest.TestCase):
                 type="numerical",
             )
             dataset = Dataset(
-                id=dataset_id,
+                dataset_id=dataset_id,
                 title="Example dataset",
                 data={
                     age.id: np.array([20.0, 30.0, 40.0, 50.0]),
@@ -48,20 +48,20 @@ class OperationEndpointExamples(unittest.TestCase):
             )
             app.state.dataset_store.add(dataset_id, dataset)
 
-            pca_request = OperationRequest(
+            pca_request = AddOperationRequest(
                 name="My PCA",
                 description="Does PCA stuff",
                 domain=OperationDomain.STATISTICS,
                 category=StatisticalCategory.MULTIVARIATE_ANALYSIS,
                 operation_id="principal_component_analysis",
                 operands=[
-                    OperationRequestOperand(
+                    AddOperationRequestOperand(
                         type="variable", value=age.id, dataset_id=dataset_id
                     ),
-                    OperationRequestOperand(
+                    AddOperationRequestOperand(
                         type="variable", value=height.id, dataset_id=dataset_id
                     ),
-                    OperationRequestOperand(type="scalar", value=2),
+                    AddOperationRequestOperand(type="scalar", value=2),
                 ],
             )
             pca_response = client.post(
@@ -82,13 +82,13 @@ class OperationEndpointExamples(unittest.TestCase):
             self.assertEqual(matrix_response.status_code, 200, matrix_response.text)
             matrix_id = matrix_response.json()["matrix_id"]
 
-            svd_request = OperationRequest(
+            svd_request = AddOperationRequest(
                 name="Example SVD",
                 description="Singular value decomposition example",
                 domain=OperationDomain.LINEAR_ALGEBRA,
                 category=LinearAlgebraCategory.DECOMPOSITION,
                 operation_id="svd",
-                operands=[OperationRequestOperand(type="matrix", value=matrix_id)],
+                operands=[AddOperationRequestOperand(type="matrix", value=matrix_id)],
             )
             svd_response = client.post(
                 "/operations",

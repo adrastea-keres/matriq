@@ -3,8 +3,8 @@ from scipy import stats
 from typing import Any
 
 from app.schemas.operation_schemas.operation_operands import (
-    OperandType,
-    OperationOperand,
+    OperandGroupType,
+    OperandGroupDefinition,
 )
 from app.schemas.operation_schemas.operation_definition import (
     OperationDomain,
@@ -351,8 +351,8 @@ STATISTICS_INFERENTIAL_OPERATIONS: list[OperationDefinition] = [
         associated_function=calculate_standard_error,
 
         operands=[
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
         ],
     ),
@@ -369,12 +369,12 @@ STATISTICS_INFERENTIAL_OPERATIONS: list[OperationDefinition] = [
         associated_function=calculate_confidence_interval,
 
         operands=[
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
-            OperationOperand(
+            OperandGroupDefinition(
                 label="Confidence Level",
-                type=OperandType.SCALAR,
+                type=OperandGroupType.SCALAR,
                 value_min=0,
                 value_max=1,
                 value_exclusive=True,
@@ -395,19 +395,19 @@ STATISTICS_INFERENTIAL_OPERATIONS: list[OperationDefinition] = [
         associated_function=calculate_proportion_confidence_interval,
 
         operands=[
-            OperationOperand(
+            OperandGroupDefinition(
                 label="Sample Size",
-                type=OperandType.SCALAR,
+                type=OperandGroupType.SCALAR,
                 value_min=1,
             ),
-            OperationOperand(
+            OperandGroupDefinition(
                 label="Number of Successes",
-                type=OperandType.SCALAR,
+                type=OperandGroupType.SCALAR,
                 value_min=0,
             ),
-            OperationOperand(
+            OperandGroupDefinition(
                 label="Confidence Level",
-                type=OperandType.SCALAR,
+                type=OperandGroupType.SCALAR,
                 value_min=0,
                 value_max=1,
                 value_exclusive=True,
@@ -428,12 +428,12 @@ STATISTICS_INFERENTIAL_OPERATIONS: list[OperationDefinition] = [
         associated_function=perform_one_sample_t_test,
 
         operands=[
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
-            OperationOperand(
+            OperandGroupDefinition(
                 label="Hypothesized Population Mean",
-                type=OperandType.SCALAR,
+                type=OperandGroupType.SCALAR,
             ),
         ],
     ),
@@ -450,13 +450,13 @@ STATISTICS_INFERENTIAL_OPERATIONS: list[OperationDefinition] = [
         associated_function=perform_two_sample_t_test,
 
         operands=[
-            OperationOperand(
+            OperandGroupDefinition(
                 label="First Sample",
-                type=OperandType.NUMERICAL_VAR,
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
-            OperationOperand(
+            OperandGroupDefinition(
                 label="Second Sample",
-                type=OperandType.NUMERICAL_VAR,
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
         ],
     ),
@@ -473,13 +473,13 @@ STATISTICS_INFERENTIAL_OPERATIONS: list[OperationDefinition] = [
         associated_function=perform_chi_square_goodness_of_fit,
 
         operands=[
-            OperationOperand(
+            OperandGroupDefinition(
                 label="Observed Frequencies",
-                type=OperandType.NUMERICAL_VAR,
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
-            OperationOperand(
+            OperandGroupDefinition(
                 label="Expected Frequencies",
-                type=OperandType.NUMERICAL_VAR,
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
         ],
     ),
@@ -496,8 +496,8 @@ STATISTICS_INFERENTIAL_OPERATIONS: list[OperationDefinition] = [
         associated_function=perform_categorical_goodness_of_fit,
 
         operands=[
-            OperationOperand(
-                type=OperandType.CATEGORICAL_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.CATEGORICAL_VAR,
             ),
         ],
     ),
@@ -514,13 +514,13 @@ STATISTICS_INFERENTIAL_OPERATIONS: list[OperationDefinition] = [
         associated_function=perform_chi_square_independence,
 
         operands=[
-            OperationOperand(
+            OperandGroupDefinition(
                 label="First Categorical Variable",
-                type=OperandType.CATEGORICAL_VAR,
+                type=OperandGroupType.CATEGORICAL_VAR,
             ),
-            OperationOperand(
+            OperandGroupDefinition(
                 label="Second Categorical Variable",
-                type=OperandType.CATEGORICAL_VAR,
+                type=OperandGroupType.CATEGORICAL_VAR,
             ),
         ],
     ),
@@ -537,13 +537,13 @@ STATISTICS_INFERENTIAL_OPERATIONS: list[OperationDefinition] = [
         associated_function=calculate_t_test_p_value,
 
         operands=[
-            OperationOperand(
+            OperandGroupDefinition(
                 label="T Statistic",
-                type=OperandType.SCALAR,
+                type=OperandGroupType.SCALAR,
             ),
-            OperationOperand(
+            OperandGroupDefinition(
                 label="Degrees of Freedom",
-                type=OperandType.SCALAR,
+                type=OperandGroupType.SCALAR,
                 value_min=0,
                 value_exclusive=True,
             ),

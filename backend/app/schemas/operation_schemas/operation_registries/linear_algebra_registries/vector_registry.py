@@ -1,15 +1,15 @@
 import numpy as np
 
 from app.schemas.operation_schemas.operation_operands import (
-    OperandType,
-    OperationOperand,
+    OperandGroupType,
+    OperandGroupDefinition,
 )
 from app.schemas.operation_schemas.operation_definition import (
     OperationDomain,
     LinearAlgebraCategory,
     OperationDefinition,
 )
-from app.schemas.operation_schemas.operation_operands import OperandConstraint
+from app.schemas.operation_schemas.operation_operands import OperandGroupConstraint
 from app.schemas.operation_schemas.operation_registries.linear_algebra_registries.helper_functions import (
     _validate_scalar,
     _validate_vector,
@@ -163,12 +163,12 @@ LINEAR_ALGEBRA_VECTOR_OPERATIONS: list[OperationDefinition] = [
         associated_function=vector_add,
 
         operands=[
-            OperationOperand(
-                type=OperandType.VECTOR,
+            OperandGroupDefinition(
+                type=OperandGroupType.VECTOR,
                 label="First Vector",
             ),
-            OperationOperand(
-                type=OperandType.VECTOR,
+            OperandGroupDefinition(
+                type=OperandGroupType.VECTOR,
                 label="Second Vector",
             ),
         ],
@@ -186,12 +186,12 @@ LINEAR_ALGEBRA_VECTOR_OPERATIONS: list[OperationDefinition] = [
         associated_function=vector_subtract,
 
         operands=[
-            OperationOperand(
-                type=OperandType.VECTOR,
+            OperandGroupDefinition(
+                type=OperandGroupType.VECTOR,
                 label="First Vector",
             ),
-            OperationOperand(
-                type=OperandType.VECTOR,
+            OperandGroupDefinition(
+                type=OperandGroupType.VECTOR,
                 label="Second Vector",
             ),
         ],
@@ -209,11 +209,11 @@ LINEAR_ALGEBRA_VECTOR_OPERATIONS: list[OperationDefinition] = [
         associated_function=scalar_multiply,
 
         operands=[
-            OperationOperand(
-                type=OperandType.VECTOR,
+            OperandGroupDefinition(
+                type=OperandGroupType.VECTOR,
             ),
-            OperationOperand(
-                type=OperandType.SCALAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.SCALAR,
             ),
         ],
     ),
@@ -230,8 +230,8 @@ LINEAR_ALGEBRA_VECTOR_OPERATIONS: list[OperationDefinition] = [
         associated_function=vector_magnitude,
 
         operands=[
-            OperationOperand(
-                type=OperandType.VECTOR,
+            OperandGroupDefinition(
+                type=OperandGroupType.VECTOR,
             ),
         ],
     ),
@@ -248,9 +248,9 @@ LINEAR_ALGEBRA_VECTOR_OPERATIONS: list[OperationDefinition] = [
         associated_function=vector_normalize,
 
         operands=[
-            OperationOperand(
-                type=OperandType.VECTOR,
-                constraints=[OperandConstraint.NON_ZERO],
+            OperandGroupDefinition(
+                type=OperandGroupType.VECTOR,
+                constraints=[OperandGroupConstraint.NON_ZERO],
             ),
         ],
     ),
@@ -267,12 +267,12 @@ LINEAR_ALGEBRA_VECTOR_OPERATIONS: list[OperationDefinition] = [
         associated_function=dot_product,
 
         operands=[
-            OperationOperand(
-                type=OperandType.VECTOR,
+            OperandGroupDefinition(
+                type=OperandGroupType.VECTOR,
                 label="First Vector",
             ),
-            OperationOperand(
-                type=OperandType.VECTOR,
+            OperandGroupDefinition(
+                type=OperandGroupType.VECTOR,
                 label="Second Vector",
             ),
         ],
@@ -290,12 +290,12 @@ LINEAR_ALGEBRA_VECTOR_OPERATIONS: list[OperationDefinition] = [
         associated_function=cross_product,
 
         operands=[
-            OperationOperand(
-                type=OperandType.VECTOR,
+            OperandGroupDefinition(
+                type=OperandGroupType.VECTOR,
                 label="First Vector",
             ),
-            OperationOperand(
-                type=OperandType.VECTOR,
+            OperandGroupDefinition(
+                type=OperandGroupType.VECTOR,
                 label="Second Vector",
             ),
         ],
@@ -313,15 +313,15 @@ LINEAR_ALGEBRA_VECTOR_OPERATIONS: list[OperationDefinition] = [
         associated_function=vector_angle,
 
         operands=[
-            OperationOperand(
-                type=OperandType.VECTOR,
+            OperandGroupDefinition(
+                type=OperandGroupType.VECTOR,
                 label="First Vector",
-                constraints=[OperandConstraint.NON_ZERO],
+                constraints=[OperandGroupConstraint.NON_ZERO],
             ),
-            OperationOperand(
-                type=OperandType.VECTOR,
+            OperandGroupDefinition(
+                type=OperandGroupType.VECTOR,
                 label="Second Vector",
-                constraints=[OperandConstraint.NON_ZERO],
+                constraints=[OperandGroupConstraint.NON_ZERO],
             ),
         ],
     ),
@@ -338,14 +338,14 @@ LINEAR_ALGEBRA_VECTOR_OPERATIONS: list[OperationDefinition] = [
         associated_function=vector_projection,
 
         operands=[
-            OperationOperand(
-                type=OperandType.VECTOR,
+            OperandGroupDefinition(
+                type=OperandGroupType.VECTOR,
                 label="Vector to Project",
             ),
-            OperationOperand(
-                type=OperandType.VECTOR,
+            OperandGroupDefinition(
+                type=OperandGroupType.VECTOR,
                 label="Projection Direction",
-                constraints=[OperandConstraint.NON_ZERO],
+                constraints=[OperandGroupConstraint.NON_ZERO],
             ),
         ],
     ),
@@ -362,12 +362,12 @@ LINEAR_ALGEBRA_VECTOR_OPERATIONS: list[OperationDefinition] = [
         associated_function=vector_distance,
 
         operands=[
-            OperationOperand(
-                type=OperandType.VECTOR,
+            OperandGroupDefinition(
+                type=OperandGroupType.VECTOR,
                 label="First Vector",
             ),
-            OperationOperand(
-                type=OperandType.VECTOR,
+            OperandGroupDefinition(
+                type=OperandGroupType.VECTOR,
                 label="Second Vector",
             ),
         ],

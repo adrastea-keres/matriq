@@ -8,13 +8,7 @@ import {operationCategories} from "./operationCategories.ts";
 import {toTitleCase} from "../../../../../utils.ts";
 import {FormField} from "../../../../utils/Form/FormField.tsx";
 import {TextBoxInput} from "../../../../utils/Input/Input.tsx";
-
-interface IOperationDefinitionOption {
-    operation_id: string;
-    name: string;
-    description: string;
-    category: string;
-}
+import type {OperationDefinition} from "../../../../../schemas/operationSchemas.ts";
 
 interface IOperationMetadataFields {
     name: string;
@@ -23,7 +17,7 @@ interface IOperationMetadataFields {
     category: OperationCategoryType;
 
     currentOperationDefinition: string | null;
-    operationDefinitionList: IOperationDefinitionOption[];
+    operationDefinitionList: OperationDefinition[];
     operationEmptyMessage: string;
 
     onNameChange: (name: string) => void;
@@ -61,7 +55,7 @@ export default function OperationMetadataFields({
     const operationOptions: IInputSelectOption<string>[] = operationDefinitionList
         .filter((definition) => definition.category === category)
         .map((definition) => ({
-            value: definition.operation_id,
+            value: definition.id,
             label: definition.name,
             description: definition.description,
         }));

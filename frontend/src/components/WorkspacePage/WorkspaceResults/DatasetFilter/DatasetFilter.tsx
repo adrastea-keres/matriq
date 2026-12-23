@@ -5,15 +5,20 @@ import {useId} from "react";
 import type {Dataset} from "../../../../schemas/datasetSchemas.ts";
 import {
     type FilterValueOperator,
-    type GetFilterResponse,
+    type Filter,
 } from "../../../../schemas/filterSchemas.ts";
 import {useDeleteFilter, useUpdateFilter} from "../../../../hooks/use-filters.ts";
+
 import ResourceRow from "../../WorkspaceSidebar/components/ResourceRow/ResourceRow.tsx";
 import {Badge} from "../../../utils/Badge/Badge.tsx";
 import {CheckboxInput} from "../../../utils/Input/Input.tsx";
 
+
+
+
+
 interface IWorkspaceFilter {
-    filter: GetFilterResponse;
+    filter: Filter;
     dataset: Dataset | null;
 }
 
@@ -29,7 +34,7 @@ const operatorLabels: Record<FilterValueOperator, string> = {
 
 
 function describeCondition(
-    filter: GetFilterResponse,
+    filter: Filter,
     dataset: Dataset | null,
 ): string {
     const condition = filter.conditions[0];

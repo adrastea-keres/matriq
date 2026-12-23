@@ -1,7 +1,7 @@
 import type {
-    OperationDefinitionOperand,
-    OperationRequest,
-    OperationRequestOperand,
+    OperandGroupDefinition,
+    AddOperationRequest,
+    AddOperationRequestOperand, OperationDefinition,
 } from "../../../../../schemas/operationSchemas.ts";
 import type {
     OperationCategoryType,
@@ -46,7 +46,7 @@ export function getOperandType(type: string): OperandInputType | null {
 // Creates the initial input values for every
 // operand in an operation based on its definition.
 export function createInitialOperandValues(
-    operands: OperationDefinitionOperand[],
+    operands: OperandGroupDefinition[],
 ): Record<number, string[]> {
 
     // Basically just loop through all operands,
@@ -77,7 +77,7 @@ export function createInitialOperandValues(
 
 
 export function getVisibleOperandCount(
-    operand: OperationDefinitionOperand,
+    operand: OperandGroupDefinition,
     values: string[],
 ): number {
     const minimum = getMinimumOperandCount(operand);
@@ -127,17 +127,14 @@ interface IBuildOperationRequest {
     description: string;
     domain: OperationDomainType;
     category: OperationCategoryType;
-    definition: {
-        operation_id: string;
-        operands: OperationDefinitionOperand[];
-    };
+    definition: OperationDefinition;
     operandValues: Record<number, string[]>;
     activeDatasetId: string | null;
 }
 
 type AddOperationRequestBuildResult
     = {
-        request: OperationRequest;
+        request: AddOperationRequest;
         error: null;
     }
     | {
@@ -154,7 +151,7 @@ export function buildAddOperationRequest({
     operandValues,
     activeDatasetId,
 }: IBuildOperationRequest): AddOperationRequestBuildResult {
-    const operands: OperationRequestOperand[] = [];
+    const operands: AddOperationRequestOperand[] = [];
 
     for (const [groupIndex, operand] of definition.operands.entries()) {
         const inputType = getOperandType(operand.type);
@@ -268,9 +265,10 @@ export function buildAddOperationRequest({
         request: {
             name,
             description,
+
             domain,
             category,
-            operation_id: definition.operation_id,
+            operation_id: definition.id,
             operands,
         },
         error: null,

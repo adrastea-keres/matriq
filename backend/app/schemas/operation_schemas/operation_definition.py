@@ -6,7 +6,7 @@ from uuid import UUID, uuid4
 
 from pydantic import BaseModel, model_validator, Field
 
-from app.schemas.operation_schemas.operation_operands import OperationOperand
+from app.schemas.operation_schemas.operation_operands import OperandGroupDefinition
 
 
 
@@ -69,15 +69,16 @@ OperationCategory = (
 
 # Used by the frontend to display operations.
 # The backend uses the associated function to compute results.
-class OperationDefinition(BaseModel):
+class OperationDefinitionBase(BaseModel):
     id: str
     name: str
     description: str
 
     domain: OperationDomain
     category: OperationCategory
-    operands: list[OperationOperand]
+    operands: list[OperandGroupDefinition]
 
+class OperationDefinition(OperationDefinitionBase):
     associated_function: Callable[..., Any]
 
     @model_validator(mode="after")
@@ -96,15 +97,8 @@ class OperationDefinition(BaseModel):
 
         return self
 
-
-class GetOperationDefinitionResponse(BaseModel):
-    operation_id: str
-    name: str
-    description: str
-
-    domain: OperationDomain
-    category: OperationCategory
-    operands: list[OperationOperand]
+class GetOperationDefinitionResponse(OperationDefinitionBase):
+    pass
 
 
 
@@ -172,7 +166,7 @@ type OperationResultType    = (
 )
 
 class OperationResultItem(BaseModel):
-    id: UUID = Field(default_factory=uuid4)
+    operation_result_item_id: UUID = Field(default_factory=uuid4)
     type: OperationResultTypeName
 
     label: str
@@ -185,13 +179,16 @@ class OperationResultMetadata(BaseModel):
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class OperationResultBase(BaseModel):
+    operation_result_id: UUID
     name: str
     description: str
+
     domain: OperationDomain
     category: OperationCategory
     operation_id: str
     operation_name: str
     operand_names: list[str | Scalar]
+
     filters_applied: list[str] = Field(default_factory=list)
 
     result_items: list[OperationResultItem]
@@ -199,11 +196,11 @@ class OperationResultBase(BaseModel):
 
 
 class OperationResult(OperationResultBase):
-    id: UUID = Field(default_factory=uuid4)
+    operation_result_id: UUID = Field(default_factory=uuid4)
 
 
 class GetOperationResultResponse(OperationResultBase):
-    operation_result_id: UUID
+    pass
 
 
 
@@ -221,17 +218,18 @@ class GetOperationResultResponse(OperationResultBase):
 # Supplied by the frontend.
 # This is used by the backend to recognize which type of resource
 # the UUID belongs to, specifically by the UUID resolver function.
-type OperationRequestOperandType = Literal[
+type AddOperationRequestOperandType = Literal[
     "variable",
     "vector",
     "matrix",
     "scalar",
 ]
 
-class OperationRequestOperand(BaseModel):
-    type: OperationRequestOperandType
+class AddOperationRequestOperand(BaseModel):
+    type: AddOperationRequestOperandType
     value: UUID | Scalar
 
+    # Only for type="variable"
     dataset_id: UUID | None = None
 
     @model_validator(mode="after")
@@ -279,14 +277,14 @@ class OperationRequestOperand(BaseModel):
 
         return self
 
-class OperationRequest(BaseModel):
+class AddOperationRequest(BaseModel):
     name: str
     description: str
 
     domain: OperationDomain
     category: OperationCategory
     operation_id: str
-    operands: list[OperationRequestOperand]
+    operands: list[AddOperationRequestOperand]
 
-class OperationResponse(BaseModel):
+class AddOperationResponse(BaseModel):
     operation_result: OperationResult

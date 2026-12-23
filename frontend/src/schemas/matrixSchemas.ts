@@ -7,7 +7,7 @@ export const matrixMetadataSchema
 
 export const matrixSchema
     = z.object({
-        matrix_id: z.uuidv4(),
+        matrix_id: z.uuid(),
         name: z.string(),
         data: z.array(z.array(z.number())),
         metadata: matrixMetadataSchema,
@@ -39,7 +39,7 @@ export type CreateMatrixRequest = z.infer<typeof createMatrixRequestSchema>;
 
 export const createMatrixResponseSchema
     = z.object({
-        matrix_id: z.uuidv4(),
+        matrix_id: z.uuid(),
         data: z.array(z.array(z.number())),
         metadata: matrixMetadataSchema,
     });
@@ -48,7 +48,7 @@ export const createMatrixResponseSchema
 
 export const deleteMatrixRequestSchema
     = z.object({
-        matrix_id: z.uuidv4(),
+        matrix_id: z.uuid(),
     });
 
 export type DeleteMatrixRequest = z.infer<typeof deleteMatrixRequestSchema>;

@@ -1,10 +1,10 @@
 import {
     getOperationDefinitionsResponseSchema,
     getOperationResultsResponseSchema,
-    operationRequestSchema,
+    addOperationRequestSchema,
     operationResponseSchema,
     deleteOperationResultRequestSchema,
-    type OperationRequest,
+    type AddOperationRequest,
     type DeleteOperationResultRequest,
 } from "../schemas/operationSchemas.ts";
 import {throwIfResponseNotOk} from "../utils.ts";
@@ -23,6 +23,8 @@ export const operationService = {
         return getOperationDefinitionsResponseSchema.parse(data);
     },
 
+
+
     async getOperationResults() {
         const response: Response = await fetch(`${API_URL}/operations/results`);
 
@@ -34,8 +36,10 @@ export const operationService = {
         return getOperationResultsResponseSchema.parse(data);
     },
 
-    async addOperation(request: OperationRequest) {
-        const validatedRequest = operationRequestSchema.parse(request);
+
+
+    async addOperation(request: AddOperationRequest) {
+        const validatedRequest = addOperationRequestSchema.parse(request);
         const response: Response = await fetch(`${API_URL}/operations`, {
             method: "POST",
             headers: {
@@ -49,6 +53,8 @@ export const operationService = {
         const data: unknown = await response.json();
         return operationResponseSchema.parse(data);
     },
+
+
 
     async deleteOperationResult(request: DeleteOperationResultRequest) {
         const validatedRequest = deleteOperationResultRequestSchema.parse(request);

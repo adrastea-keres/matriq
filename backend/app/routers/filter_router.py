@@ -18,7 +18,10 @@ filters_router = APIRouter(
     tags=["Dataset filters"]
 )
 
-@filters_router.get("", response_model=list[GetFilterResponse])
+@filters_router.get(
+        "",
+        response_model=list[GetFilterResponse],
+)
 async def get_filters(
         dataset_id: UUID,
         dataset_store: ResourceStore[Dataset] = Depends(get_dataset_store)
@@ -29,7 +32,11 @@ async def get_filters(
     )
 
 
-@filters_router.post("", response_model=CreateFilterResponse)
+
+@filters_router.post(
+        "",
+        response_model=CreateFilterResponse,
+)
 async def create_filter(
         dataset_id: UUID,
         request: CreateFilterRequest,
@@ -41,7 +48,12 @@ async def create_filter(
         dataset_store=dataset_store
     )
 
-@filters_router.patch("/{filter_id}", response_model=UpdateFilterResponse)
+
+
+@filters_router.patch(
+        "/{filter_id}",
+        response_model=UpdateFilterResponse,
+)
 async def update_filter(
         dataset_id: UUID,
         filter_id: UUID,
@@ -55,10 +67,13 @@ async def update_filter(
         dataset_store=dataset_store
     )
 
+
+
+
 @filters_router.delete(
-    "/{filter_id}",
-    status_code=status.HTTP_204_NO_CONTENT,
-    response_class=Response,
+        "/{filter_id}",
+        status_code=status.HTTP_204_NO_CONTENT,
+        response_class=Response,
 )
 async def delete_filter(
         dataset_id: UUID,

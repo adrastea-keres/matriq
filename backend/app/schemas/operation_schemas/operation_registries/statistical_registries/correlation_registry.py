@@ -5,8 +5,8 @@ from statsmodels.tsa.stattools import acf
 from scipy import stats
 
 from app.schemas.operation_schemas.operation_operands import (
-    OperandType,
-    OperationOperand,
+    OperandGroupType,
+    OperandGroupDefinition,
 )
 from app.schemas.operation_schemas.operation_definition import (
     OperationDomain,
@@ -39,6 +39,8 @@ def calculate_spearman_correlation(
     x, y = _validate_correlation_pair(x, y)
 
     # Warning is just the type-checker tripping.
+    assert isinstance(x, int)
+    assert isinstance(y, int)
     return stats.spearmanr(x, y)
 
 
@@ -145,11 +147,11 @@ STATISTICS_CORRELATION_OPERATIONS: list[OperationDefinition] = [
         associated_function=calculate_pearson_correlation,
 
         operands=[
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
         ],
     ),
@@ -166,11 +168,11 @@ STATISTICS_CORRELATION_OPERATIONS: list[OperationDefinition] = [
         associated_function=calculate_spearman_correlation,
 
         operands=[
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
         ],
     ),
@@ -187,11 +189,11 @@ STATISTICS_CORRELATION_OPERATIONS: list[OperationDefinition] = [
         associated_function=calculate_kendall_tau,
 
         operands=[
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
         ],
     ),
@@ -208,11 +210,11 @@ STATISTICS_CORRELATION_OPERATIONS: list[OperationDefinition] = [
         associated_function=calculate_covariance,
 
         operands=[
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
         ],
     ),
@@ -229,8 +231,8 @@ STATISTICS_CORRELATION_OPERATIONS: list[OperationDefinition] = [
         associated_function=calculate_autocorrelation,
 
         operands=[
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
         ],
     ),
@@ -247,11 +249,11 @@ STATISTICS_CORRELATION_OPERATIONS: list[OperationDefinition] = [
         associated_function=calculate_correlation_distance,
 
         operands=[
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
         ],
     ),
@@ -268,8 +270,8 @@ STATISTICS_CORRELATION_OPERATIONS: list[OperationDefinition] = [
         associated_function=calculate_partial_correlation,
 
         operands=[
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
                 operand_min=3,
                 operand_max=None,
             ),

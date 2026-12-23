@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const datasetVariableSchema
     = z.object({
-        id: z.uuidv4(),
+        id: z.uuid(),
         name: z.string(),
         type: z.string(),
     });
@@ -22,7 +22,7 @@ export const datasetMetadataSchema
 
 export const datasetSchema
     = z.object({
-        dataset_id: z.uuidv4(),
+        dataset_id: z.uuid(),
         title: z.string(),
         metadata: datasetMetadataSchema,
     });
@@ -66,8 +66,8 @@ export const uploadDatasetResponseSchema
 
 export const updateDatasetVariableRequestSchema
     = z.object({
-        dataset_id: z.uuidv4(),
-        variable_id: z.uuidv4(),
+        dataset_id: z.uuid(),
+        variable_id: z.uuid(),
         type: z.union([
             z.literal('identifier'),
             z.literal('numerical'),
@@ -79,15 +79,15 @@ export type UpdateDatasetVariableRequest = z.infer<typeof updateDatasetVariableR
 
 export const updateDatasetVariableResponseSchema
     = z.object({
-        dataset_id: z.uuidv4(),
-        variable_id: z.uuidv4(),
+        dataset_id: z.uuid(),
+        variable_id: z.uuid(),
     });
 
 
 
 export const deleteDatasetRequestSchema
     = z.object({
-        dataset_id: z.uuidv4(),
+        dataset_id: z.uuid(),
     });
 
 export type DeleteDatasetRequest = z.infer<typeof deleteDatasetRequestSchema>;

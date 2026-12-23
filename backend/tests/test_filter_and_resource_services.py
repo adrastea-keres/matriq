@@ -76,15 +76,15 @@ class FilterServiceTests(unittest.IsolatedAsyncioTestCase):
     async def test_active_can_be_toggled_without_resending_conditions(self):
         dataset, dataset_filter = make_dataset()
         dataset_store = ResourceStore()
-        dataset_store.add(dataset.id, dataset)
+        dataset_store.add(dataset.dataset_id, dataset)
         created_at = dataset_filter.metadata.created_at
         original_conditions = dataset_filter.conditions.copy()
         original_cache = dataset_filter.result_cache.copy()
         self.assertNotIn("conditions", UpdateFilterRequest.model_fields)
 
         response = await update_filter(
-            dataset_id=dataset.id,
-            filter_id=dataset_filter.id,
+            dataset_id=dataset.dataset_id,
+            filter_id=dataset_filter.filter_id,
             request=UpdateFilterRequest(
                 name=dataset_filter.name,
                 active=False,
@@ -99,8 +99,8 @@ class FilterServiceTests(unittest.IsolatedAsyncioTestCase):
         np.testing.assert_array_equal(dataset_filter.result_cache, original_cache)
 
         await update_filter(
-            dataset_id=dataset.id,
-            filter_id=dataset_filter.id,
+            dataset_id=dataset.dataset_id,
+            filter_id=dataset_filter.filter_id,
             request=UpdateFilterRequest(
                 name=dataset_filter.name,
                 active=True,
@@ -114,11 +114,11 @@ class FilterServiceTests(unittest.IsolatedAsyncioTestCase):
         dataset, dataset_filter = make_dataset()
         dataset.filters = []
         dataset_store = ResourceStore()
-        dataset_store.add(dataset.id, dataset)
+        dataset_store.add(dataset.dataset_id, dataset)
         condition = dataset_filter.conditions[0]
 
         await create_filter(
-            dataset_id=dataset.id,
+            dataset_id=dataset.dataset_id,
             request=CreateFilterRequest(
                 name="Exclude positive values",
                 conditions=[condition],
@@ -140,10 +140,10 @@ class FilterServiceTests(unittest.IsolatedAsyncioTestCase):
         dataset, dataset_filter = make_dataset()
         dataset.filters = []
         dataset_store = ResourceStore()
-        dataset_store.add(dataset.id, dataset)
+        dataset_store.add(dataset.dataset_id, dataset)
 
         await create_filter(
-            dataset_id=dataset.id,
+            dataset_id=dataset.dataset_id,
             request=CreateFilterRequest(
                 name="Include positive values",
                 conditions=dataset_filter.conditions,
@@ -171,13 +171,13 @@ class ResourceDeletionTests(unittest.IsolatedAsyncioTestCase):
             data=np.array([1.0, 2.0]),
             metadata=VectorMetadata(),
         )
-        store.add(vector.id, vector)
+        store.add(vector.vector_id, vector)
 
-        await delete_vector(vector.id, store)
+        await delete_vector(vector.vector_id, store)
 
-        self.assertIsNone(store.get(vector.id))
+        self.assertIsNone(store.get(vector.vector_id))
         with self.assertRaises(HTTPException) as raised:
-            await delete_vector(vector.id, store)
+            await delete_vector(vector.vector_id, store)
         self.assertEqual(raised.exception.status_code, 404)
 
     async def test_delete_matrix_removes_existing_matrix_and_404s_when_missing(self):
@@ -187,13 +187,13 @@ class ResourceDeletionTests(unittest.IsolatedAsyncioTestCase):
             data=np.array([[1.0, 2.0]]),
             metadata=MatrixMetadata(),
         )
-        store.add(matrix.id, matrix)
+        store.add(matrix.matrix_id, matrix)
 
-        await delete_matrix(matrix.id, store)
+        await delete_matrix(matrix.matrix_id, store)
 
-        self.assertIsNone(store.get(matrix.id))
+        self.assertIsNone(store.get(matrix.matrix_id))
         with self.assertRaises(HTTPException) as raised:
-            await delete_matrix(matrix.id, store)
+            await delete_matrix(matrix.matrix_id, store)
         self.assertEqual(raised.exception.status_code, 404)
 
 
@@ -213,13 +213,13 @@ class ResourceDeletionRouteTests(unittest.TestCase):
 
     def test_get_datasets_returns_all_dataset_metadata(self):
         dataset, _ = make_dataset()
-        self.dataset_store.add(dataset.id, dataset)
+        self.dataset_store.add(dataset.dataset_id, dataset)
 
         response = self.client.get("/datasets")
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(response.json()), 1)
-        self.assertEqual(response.json()[0]["dataset_id"], str(dataset.id))
+        self.assertEqual(response.json()[0]["dataset_id"], str(dataset.dataset_id))
         self.assertEqual(response.json()[0]["metadata"]["filename"], "sample.csv")
         self.assertIn("created_at", response.json()[0]["metadata"])
         self.assertNotIn("updated_at", response.json()[0]["metadata"])
@@ -228,9 +228,9 @@ class ResourceDeletionRouteTests(unittest.TestCase):
 
     def test_get_dataset_variables_returns_variables_without_descriptions(self):
         dataset, _ = make_dataset()
-        self.dataset_store.add(dataset.id, dataset)
+        self.dataset_store.add(dataset.dataset_id, dataset)
 
-        response = self.client.get(f"/datasets/{dataset.id}")
+        response = self.client.get(f"/datasets/{dataset.dataset_id}")
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), [
@@ -252,19 +252,19 @@ class ResourceDeletionRouteTests(unittest.TestCase):
             data=np.array([5.0, 6.0]),
             metadata=VectorMetadata(),
         )
-        self.matrix_store.add(matrix.id, matrix)
-        self.vector_store.add(vector.id, vector)
+        self.matrix_store.add(matrix.matrix_id, matrix)
+        self.vector_store.add(vector.vector_id, vector)
 
         matrix_response = self.client.get("/matrices")
         vector_response = self.client.get("/vectors")
 
         self.assertEqual(matrix_response.status_code, 200)
-        self.assertEqual(matrix_response.json()[0]["matrix_id"], str(matrix.id))
+        self.assertEqual(matrix_response.json()[0]["matrix_id"], str(matrix.matrix_id))
         self.assertEqual(matrix_response.json()[0]["name"], matrix.name)
         self.assertEqual(matrix_response.json()[0]["data"], matrix.data.tolist())
         self.assertNotIn("description", matrix_response.json()[0])
         self.assertEqual(vector_response.status_code, 200)
-        self.assertEqual(vector_response.json()[0]["vector_id"], str(vector.id))
+        self.assertEqual(vector_response.json()[0]["vector_id"], str(vector.vector_id))
         self.assertEqual(vector_response.json()[0]["name"], vector.name)
         self.assertEqual(vector_response.json()[0]["data"], vector.data.tolist())
         self.assertNotIn("description", vector_response.json()[0])
@@ -279,9 +279,9 @@ class ResourceDeletionRouteTests(unittest.TestCase):
             json={"name": "Example vector", "data": "1,2"},
         )
         dataset, _ = make_dataset()
-        self.dataset_store.add(dataset.id, dataset)
+        self.dataset_store.add(dataset.dataset_id, dataset)
         filter_response = self.client.post(
-            f"/datasets/{dataset.id}/filters",
+            f"/datasets/{dataset.dataset_id}/filters",
             json={"name": "Example filter", "conditions": []},
         )
 
@@ -324,14 +324,14 @@ class ResourceDeletionRouteTests(unittest.TestCase):
 
     def test_get_filters_returns_dataset_filters_without_internal_cache(self):
         dataset, dataset_filter = make_dataset()
-        self.dataset_store.add(dataset.id, dataset)
+        self.dataset_store.add(dataset.dataset_id, dataset)
 
-        response = self.client.get(f"/datasets/{dataset.id}/filters")
+        response = self.client.get(f"/datasets/{dataset.dataset_id}/filters")
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(response.json()), 1)
-        self.assertEqual(response.json()[0]["dataset_id"], str(dataset.id))
-        self.assertEqual(response.json()[0]["filter_id"], str(dataset_filter.id))
+        self.assertEqual(response.json()[0]["dataset_id"], str(dataset.dataset_id))
+        self.assertEqual(response.json()[0]["filter_id"], str(dataset_filter.filter_id))
         self.assertEqual(response.json()[0]["conditions"][0]["type"], "value")
         self.assertEqual(response.json()[0]["name"], dataset_filter.name)
         self.assertFalse(response.json()[0]["excludes"])
@@ -357,13 +357,13 @@ class ResourceDeletionRouteTests(unittest.TestCase):
             data=np.array([[1.0, 2.0]]),
             metadata=MatrixMetadata(),
         )
-        self.matrix_store.add(matrix.id, matrix)
+        self.matrix_store.add(matrix.matrix_id, matrix)
 
-        response = self.client.delete(f"/matrices/{matrix.id}")
+        response = self.client.delete(f"/matrices/{matrix.matrix_id}")
 
         self.assertEqual(response.status_code, 204)
         self.assertEqual(response.content, b"")
-        self.assertIsNone(self.matrix_store.get(matrix.id))
+        self.assertIsNone(self.matrix_store.get(matrix.matrix_id))
 
     def test_vector_delete_returns_204_without_a_body(self):
         vector = Vector(
@@ -371,35 +371,35 @@ class ResourceDeletionRouteTests(unittest.TestCase):
             data=np.array([1.0, 2.0]),
             metadata=VectorMetadata(),
         )
-        self.vector_store.add(vector.id, vector)
+        self.vector_store.add(vector.vector_id, vector)
 
-        response = self.client.delete(f"/vectors/{vector.id}")
+        response = self.client.delete(f"/vectors/{vector.vector_id}")
 
         self.assertEqual(response.status_code, 204)
         self.assertEqual(response.content, b"")
-        self.assertIsNone(self.vector_store.get(vector.id))
+        self.assertIsNone(self.vector_store.get(vector.vector_id))
 
     def test_dataset_delete_returns_204_without_a_body(self):
         dataset, _ = make_dataset()
-        self.dataset_store.add(dataset.id, dataset)
+        self.dataset_store.add(dataset.dataset_id, dataset)
 
-        response = self.client.delete(f"/datasets/{dataset.id}")
+        response = self.client.delete(f"/datasets/{dataset.dataset_id}")
 
         self.assertEqual(response.status_code, 204)
         self.assertEqual(response.content, b"")
-        self.assertIsNone(self.dataset_store.get(dataset.id))
+        self.assertIsNone(self.dataset_store.get(dataset.dataset_id))
 
     def test_filter_delete_returns_204_without_a_body(self):
         dataset, dataset_filter = make_dataset()
-        self.dataset_store.add(dataset.id, dataset)
+        self.dataset_store.add(dataset.dataset_id, dataset)
 
         response = self.client.delete(
-            f"/datasets/{dataset.id}/filters/{dataset_filter.id}"
+            f"/datasets/{dataset.dataset_id}/filters/{dataset_filter.filter_id}"
         )
 
         self.assertEqual(response.status_code, 204)
         self.assertEqual(response.content, b"")
-        self.assertIsNone(dataset.get_filter(dataset_filter.id))
+        self.assertIsNone(dataset.get_filter(dataset_filter.filter_id))
 
 
 if __name__ == "__main__":

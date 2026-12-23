@@ -17,7 +17,7 @@ class MatrixMetadata(BaseModel):
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class Matrix(NumpyArrayModel):
-    id: UUID = Field(default_factory=uuid4)
+    matrix_id: UUID = Field(default_factory=uuid4)
     name: str
     data: np.ndarray
     metadata: MatrixMetadata
@@ -45,20 +45,6 @@ class CreateMatrixRequest(BaseModel):
     data: str
 
 class CreateMatrixResponse(BaseModel):
-    matrix_id: UUID
-    data: list[list[int | float]]
-    metadata: MatrixMetadata
-
-
-
-
-
-
-class UpdateMatrixRequest(BaseModel):
-    name: str
-    data: str
-
-class UpdateMatrixResponse(BaseModel):
     matrix_id: UUID
     data: list[list[int | float]]
     metadata: MatrixMetadata

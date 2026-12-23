@@ -1,4 +1,4 @@
-import type {OperationDefinitionOperand} from "../../../../../schemas/operationSchemas.ts";
+import type {OperandGroupDefinition} from "../../../../../schemas/operationSchemas.ts";
 import type {IInputSelectOption} from "./OperationDropdown.tsx";
 import type {OperandInputType} from "./operationFormUtils.ts";
 
@@ -10,11 +10,11 @@ interface IOperationOperandInput {
     inputType: OperandInputType;
     label: string;
     value: string;
-    operand: OperationDefinitionOperand;
+    operand: OperandGroupDefinition;
 
     dropdownOptions: IInputSelectOption<string>[];
     emptyMessage: string;
-    onChange: (value: string, operand: OperationDefinitionOperand) => void;
+    onChange: (value: string, operand: OperandGroupDefinition) => void;
 }
 
 export default function OperationOperandInput({

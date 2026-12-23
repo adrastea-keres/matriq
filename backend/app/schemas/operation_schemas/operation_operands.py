@@ -1,18 +1,10 @@
 from enum import StrEnum, auto
-
 from pydantic import BaseModel, Field, model_validator
 
 
-class OperandRole(StrEnum):
-    DEPENDENT_VAR           = auto()
-    INDEPENDENT_VAR         = auto()
-    GROUPING_VAR            = auto()
-    NOT_APPLICABLE          = auto()
 
 
-
-
-class OperandType(StrEnum):
+class OperandGroupType(StrEnum):
     ANY_VAR                 = auto()
     IDENTIFIER_VAR          = auto()
     NUMERICAL_VAR           = auto()
@@ -26,20 +18,15 @@ class OperandType(StrEnum):
 
 
 
-class OperandConstraint(StrEnum):
-    # Matrix constraints
+class OperandGroupConstraint(StrEnum):
     SQUARE                  = auto()
-
-    # Vector constraints
     NON_ZERO                = auto()
 
 
-class OperationOperand(BaseModel):
+class OperandGroupDefinition(BaseModel):
     label: str | None = None
-    role: OperandRole = OperandRole.NOT_APPLICABLE
-
-    type: OperandType
-    constraints: list[OperandConstraint] | None = None
+    type: OperandGroupType
+    constraints: list[OperandGroupConstraint] | None = None
 
     operand_min: int = Field(default=1, ge=0)
     operand_max: int | None = Field(default=1, ge=1)
@@ -66,7 +53,7 @@ class OperationOperand(BaseModel):
             self.value_default,
         )
 
-        if self.type != OperandType.SCALAR:
+        if self.type != OperandGroupType.SCALAR:
             if any(value is not None for value in value_fields):
                 raise ValueError(
                     "Value fields can only be used with SCALAR operand type."
@@ -108,19 +95,19 @@ class OperationOperand(BaseModel):
             return self
 
         match self.type:
-            case OperandType.ANY_VAR:
+            case OperandGroupType.ANY_VAR:
                 self.label = "Variable"
-            case OperandType.NUMERICAL_VAR:
+            case OperandGroupType.NUMERICAL_VAR:
                 self.label = "Numerical variable"
-            case OperandType.CATEGORICAL_VAR:
+            case OperandGroupType.CATEGORICAL_VAR:
                 self.label = "Categorical variable"
-            case OperandType.IDENTIFIER_VAR:
+            case OperandGroupType.IDENTIFIER_VAR:
                 self.label = "Identifier variable"
-            case OperandType.MATRIX:
+            case OperandGroupType.MATRIX:
                 self.label = "Matrix"
-            case OperandType.VECTOR:
+            case OperandGroupType.VECTOR:
                 self.label = "Vector"
-            case OperandType.SCALAR:
+            case OperandGroupType.SCALAR:
                 self.label = "Scalar"
 
         return self

@@ -101,7 +101,7 @@ class FilterMetadata(BaseModel):
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class DatasetFilter(NumpyArrayModel):
-    id: UUID = Field(default_factory=uuid4)
+    filter_id: UUID = Field(default_factory=uuid4)
     name: str
     excludes: bool = True
 
@@ -133,6 +133,7 @@ class CreateFilterResponse(BaseModel):
 class GetFilterResponse(BaseModel):
     dataset_id: UUID
     filter_id: UUID
+
     name: str
     excludes: bool
     conditions: list[FilterCondition]

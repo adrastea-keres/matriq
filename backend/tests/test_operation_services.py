@@ -9,14 +9,14 @@ from app.schemas.operation_schemas.operation_definition import (
     AggregationCategory,
     LinearAlgebraCategory,
     OperationDomain,
-    OperationRequest,
-    OperationRequestOperand,
+    AddOperationRequest,
+    AddOperationRequestOperand,
     OperationResultTypeName,
     RecommendedVisual,
     StatisticalCategory,
 )
 from app.services.operation_handlers.common import _combine_variable_columns
-from app.services.operation_services import _get_operand_names, handle_operation
+from app.services.operation_services import _get_operand_names, add_operation
 from app.stores.resource_store import ResourceStore
 
 
@@ -62,14 +62,14 @@ class OperationServiceTests(unittest.IsolatedAsyncioTestCase):
             vector_store={},
         )
         results_store = ResourceStore()
-        request = OperationRequest(
+        request = AddOperationRequest(
             name="Test mean",
             description="Mean test",
             domain=OperationDomain.STATISTICS,
             category=StatisticalCategory.DESCRIPTIVE,
             operation_id="mean",
             operands=[
-                OperationRequestOperand(
+                AddOperationRequestOperand(
                     type="variable",
                     value=variable_id,
                     dataset_id=dataset_id,
@@ -77,7 +77,7 @@ class OperationServiceTests(unittest.IsolatedAsyncioTestCase):
             ],
         )
 
-        response = await handle_operation(request, app_state, results_store)
+        response = await add_operation(request, app_state, results_store)
 
         result = response.operation_result
         self.assertEqual(result.result_items[0].value, 1.5)
@@ -115,19 +115,19 @@ class OperationServiceTests(unittest.IsolatedAsyncioTestCase):
             },
             vector_store={},
         )
-        request = OperationRequest(
+        request = AddOperationRequest(
             name="Product result",
             description="Multiply two matrices",
             domain=OperationDomain.LINEAR_ALGEBRA,
             category=LinearAlgebraCategory.MATRIX,
             operation_id="matrix_multiply",
             operands=[
-                OperationRequestOperand(type="matrix", value=first_matrix_id),
-                OperationRequestOperand(type="matrix", value=second_matrix_id),
+                AddOperationRequestOperand(type="matrix", value=first_matrix_id),
+                AddOperationRequestOperand(type="matrix", value=second_matrix_id),
             ],
         )
 
-        response = await handle_operation(request, app_state, ResourceStore())
+        response = await add_operation(request, app_state, ResourceStore())
 
         result = response.operation_result
         self.assertEqual(result.operation_name, "Matrix Multiplication")
@@ -153,19 +153,19 @@ class OperationServiceTests(unittest.IsolatedAsyncioTestCase):
                 vector_id: SimpleNamespace(name="Weights"),
             },
         )
-        request = OperationRequest(
+        request = AddOperationRequest(
             name="Test operand names",
             description="Checks the stored operand display values",
             domain=OperationDomain.LINEAR_ALGEBRA,
             category=LinearAlgebraCategory.MATRIX,
             operation_id="matrix_add",
             operands=[
-                OperationRequestOperand(
+                AddOperationRequestOperand(
                     type="variable", value=variable_id, dataset_id=dataset_id
                 ),
-                OperationRequestOperand(type="matrix", value=matrix_id),
-                OperationRequestOperand(type="vector", value=vector_id),
-                OperationRequestOperand(type="scalar", value=2),
+                AddOperationRequestOperand(type="matrix", value=matrix_id),
+                AddOperationRequestOperand(type="vector", value=vector_id),
+                AddOperationRequestOperand(type="scalar", value=2),
             ],
         )
 
@@ -186,20 +186,20 @@ class OperationServiceTests(unittest.IsolatedAsyncioTestCase):
             matrix_store={},
             vector_store={},
         )
-        request = OperationRequest(
+        request = AddOperationRequest(
             name="Test mean",
             description="Mean test",
             domain=OperationDomain.STATISTICS,
             category=StatisticalCategory.DESCRIPTIVE,
             operation_id="mean",
             operands=[
-                OperationRequestOperand(
+                AddOperationRequestOperand(
                     type="variable", value=variable_id, dataset_id=dataset_id
                 )
             ],
         )
 
-        response = await handle_operation(request, app_state, ResourceStore())
+        response = await add_operation(request, app_state, ResourceStore())
 
         self.assertEqual(response.operation_result.result_items[0].value, 2.5)
 
@@ -215,14 +215,14 @@ class OperationServiceTests(unittest.IsolatedAsyncioTestCase):
             matrix_store={},
             vector_store={},
         )
-        request = OperationRequest(
+        request = AddOperationRequest(
             name="Test median",
             description="Median test",
             domain=OperationDomain.STATISTICS,
             category=StatisticalCategory.DESCRIPTIVE,
             operation_id="median",
             operands=[
-                OperationRequestOperand(
+                AddOperationRequestOperand(
                     type="variable",
                     value=variable_id,
                     dataset_id=dataset_id,
@@ -230,7 +230,7 @@ class OperationServiceTests(unittest.IsolatedAsyncioTestCase):
             ],
         )
 
-        response = await handle_operation(request, app_state, ResourceStore())
+        response = await add_operation(request, app_state, ResourceStore())
 
         self.assertEqual(response.operation_result.result_items[0].value, 2.0)
 
@@ -249,23 +249,23 @@ class OperationServiceTests(unittest.IsolatedAsyncioTestCase):
             matrix_store={},
             vector_store={},
         )
-        request = OperationRequest(
+        request = AddOperationRequest(
             name="Test covariance",
             description="Covariance test",
             domain=OperationDomain.STATISTICS,
             category=StatisticalCategory.MULTIVARIATE_ANALYSIS,
             operation_id="covariance_matrix",
             operands=[
-                OperationRequestOperand(
+                AddOperationRequestOperand(
                     type="variable", value=first_id, dataset_id=dataset_id
                 ),
-                OperationRequestOperand(
+                AddOperationRequestOperand(
                     type="variable", value=second_id, dataset_id=dataset_id
                 ),
             ],
         )
 
-        response = await handle_operation(request, app_state, ResourceStore())
+        response = await add_operation(request, app_state, ResourceStore())
 
         self.assertEqual(
             response.operation_result.result_items[0].value,
@@ -288,26 +288,26 @@ class OperationServiceTests(unittest.IsolatedAsyncioTestCase):
             matrix_store={},
             vector_store={},
         )
-        request = OperationRequest(
+        request = AddOperationRequest(
             name="Test grouped operation",
             description="Grouped operation test",
             domain=OperationDomain.AGGREGATION,
             category=AggregationCategory.GROUPED,
             operation_id="grouped_count",
             operands=[
-                OperationRequestOperand(
+                AddOperationRequestOperand(
                     type="variable", value=group_id, dataset_id=dataset_id
                 ),
-                OperationRequestOperand(
+                AddOperationRequestOperand(
                     type="variable", value=first_id, dataset_id=dataset_id
                 ),
-                OperationRequestOperand(
+                AddOperationRequestOperand(
                     type="variable", value=second_id, dataset_id=dataset_id
                 ),
             ],
         )
 
-        response = await handle_operation(request, app_state, ResourceStore())
+        response = await add_operation(request, app_state, ResourceStore())
 
         table = response.operation_result.result_items[0].value
         self.assertEqual(table.columns, ["Group", "Value 1", "Value 2"])
@@ -323,21 +323,21 @@ class OperationServiceTests(unittest.IsolatedAsyncioTestCase):
             matrix_store={},
             vector_store={},
         )
-        request = OperationRequest(
+        request = AddOperationRequest(
             name="Test inferential operation",
             description="Inferential operation test",
             domain=OperationDomain.STATISTICS,
             category=StatisticalCategory.INFERENTIAL,
             operation_id="one_sample_t_test",
             operands=[
-                OperationRequestOperand(
+                AddOperationRequestOperand(
                     type="variable", value=variable_id, dataset_id=dataset_id
                 ),
-                OperationRequestOperand(type="scalar", value=0.0),
+                AddOperationRequestOperand(type="scalar", value=0.0),
             ],
         )
 
-        response = await handle_operation(request, app_state, ResourceStore())
+        response = await add_operation(request, app_state, ResourceStore())
 
         self.assertEqual(
             [item.label for item in response.operation_result.result_items],
@@ -362,19 +362,19 @@ class OperationServiceTests(unittest.IsolatedAsyncioTestCase):
                 second_id: SimpleNamespace(data=np.array([3.0, 4.0])),
             },
         )
-        request = OperationRequest(
+        request = AddOperationRequest(
             name="Test vector operation",
             description="Vector operation test",
             domain=OperationDomain.LINEAR_ALGEBRA,
             category=LinearAlgebraCategory.VECTOR,
             operation_id="vector_add",
             operands=[
-                OperationRequestOperand(type="vector", value=first_id),
-                OperationRequestOperand(type="vector", value=second_id),
+                AddOperationRequestOperand(type="vector", value=first_id),
+                AddOperationRequestOperand(type="vector", value=second_id),
             ],
         )
 
-        response = await handle_operation(request, app_state, ResourceStore())
+        response = await add_operation(request, app_state, ResourceStore())
 
         result_item = response.operation_result.result_items[0]
         self.assertEqual(result_item.value, [4.0, 6.0])
@@ -389,19 +389,19 @@ class OperationServiceTests(unittest.IsolatedAsyncioTestCase):
                 vector_id: SimpleNamespace(data=np.array([1.0, 0.0]))
             },
         )
-        request = OperationRequest(
+        request = AddOperationRequest(
             name="Test rotation",
             description="Rotation test",
             domain=OperationDomain.LINEAR_ALGEBRA,
             category=LinearAlgebraCategory.TRANSFORMATION,
             operation_id="rotation_transformation",
             operands=[
-                OperationRequestOperand(type="vector", value=vector_id),
-                OperationRequestOperand(type="scalar", value=np.pi / 2),
+                AddOperationRequestOperand(type="vector", value=vector_id),
+                AddOperationRequestOperand(type="scalar", value=np.pi / 2),
             ],
         )
 
-        response = await handle_operation(request, app_state, ResourceStore())
+        response = await add_operation(request, app_state, ResourceStore())
 
         values = response.operation_result.result_items[0].value
         self.assertAlmostEqual(values[0], 0.0)
@@ -419,20 +419,20 @@ class OperationServiceTests(unittest.IsolatedAsyncioTestCase):
             matrix_store={},
             vector_store={},
         )
-        request = OperationRequest(
+        request = AddOperationRequest(
             name="Test frequency distribution",
             description="Frequency distribution test",
             domain=OperationDomain.STATISTICS,
             category=StatisticalCategory.DESCRIPTIVE,
             operation_id="frequency_distribution",
             operands=[
-                OperationRequestOperand(
+                AddOperationRequestOperand(
                     type="variable", value=variable_id, dataset_id=dataset_id
                 )
             ],
         )
 
-        response = await handle_operation(request, app_state, ResourceStore())
+        response = await add_operation(request, app_state, ResourceStore())
 
         item = response.operation_result.result_items[0]
         self.assertEqual(item.value.columns, ["Value", "Frequency"])
@@ -445,7 +445,7 @@ class OperationServiceTests(unittest.IsolatedAsyncioTestCase):
             matrix_store={},
             vector_store={},
         )
-        request = OperationRequest(
+        request = AddOperationRequest(
             name="Missing operation",
             description="Unknown operation test",
             domain=OperationDomain.STATISTICS,
@@ -455,7 +455,7 @@ class OperationServiceTests(unittest.IsolatedAsyncioTestCase):
         )
 
         with self.assertRaises(HTTPException) as raised:
-            await handle_operation(request, app_state, ResourceStore())
+            await add_operation(request, app_state, ResourceStore())
 
         self.assertEqual(raised.exception.status_code, 404)
 

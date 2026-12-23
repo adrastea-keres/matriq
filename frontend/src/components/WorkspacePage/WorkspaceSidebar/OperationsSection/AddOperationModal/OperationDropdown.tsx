@@ -101,9 +101,9 @@ export default function OperationDropdown<T extends string,>({
                 }
             >
                 {filteredOptions.length > 0
-                    ? filteredOptions.map((option) => (
+                    ? filteredOptions.map((option, index) => (
                         <DropdownMenuLargeOption
-                            key={option.value}
+                            key={index}
                             data-selected={selectedOption?.value === option.value}
                             onClick={() => {
                                 onSelect(option.value);

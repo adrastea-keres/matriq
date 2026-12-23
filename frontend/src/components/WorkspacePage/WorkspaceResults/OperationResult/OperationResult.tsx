@@ -77,7 +77,7 @@ export default function OperationResult({operationResult}: IOperationResult) {
         <div className="operation-result-items">
             {operationResult.result_items.map((resultItem) => (
                 <OperationResultItem
-                    key={resultItem.id}
+                    key={resultItem.operation_result_item_id}
                     resultItem={resultItem}
                 />
             ))}

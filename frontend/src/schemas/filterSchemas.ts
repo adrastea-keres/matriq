@@ -23,7 +23,7 @@ const numericValueOperators: FilterValueOperator[] = [
 export const valueConditionSchema
     = z.object({
         type: z.literal("value"),
-        target_variable: z.uuidv4(),
+        target_variable: z.uuid(),
         operator: filterValueOperatorSchema,
         target_values: z.array(z.union([z.string(), z.number()])),
     }).superRefine((condition, context) => {
@@ -52,7 +52,7 @@ export const valueConditionSchema
 export const rangeConditionSchema
     = z.object({
         type: z.literal("range"),
-        target_variable: z.uuidv4(),
+        target_variable: z.uuid(),
         min: z.number(),
         max: z.number(),
         inclusive: z.boolean().default(true),
@@ -72,34 +72,6 @@ export const filterConditionSchema
         rangeConditionSchema,
     ]);
 
-export type FilterCondition = z.infer<typeof filterConditionSchema>;
-
-
-
-export const createFilterRequestSchema
-    = z.object({
-        name: z.string(),
-        excludes: z.boolean().default(true),
-        conditions: z.array(filterConditionSchema),
-    });
-
-export type CreateFilterRequest = z.infer<typeof createFilterRequestSchema>;
-
-// The dataset ID scopes the endpoint but is not part of the Pydantic request body.
-export const createFilterMutationRequestSchema
-    = createFilterRequestSchema.extend({
-        dataset_id: z.uuidv4(),
-    });
-
-export type CreateFilterMutationRequest
-    = z.infer<typeof createFilterMutationRequestSchema>;
-
-export const getFiltersRequestSchema
-    = z.object({
-        dataset_id: z.uuidv4(),
-    });
-
-export type GetFiltersRequest = z.infer<typeof getFiltersRequestSchema>;
 
 
 
@@ -108,32 +80,56 @@ export const filterMetadataSchema
         active: z.boolean().default(true),
         observations_in: z.int(),
         observations_out: z.int(),
-        created_at: z.iso.datetime({offset: true}).default(
-            () => new Date().toISOString(),
-        ),
+        created_at: z.string(),
     });
 
-export const createFilterResponseSchema
+export const filterSchema
     = z.object({
-        dataset_id: z.uuidv4(),
-        filter_id: z.uuidv4(),
-        metadata: filterMetadataSchema,
-    });
-
-export const getFilterResponseSchema
-    = z.object({
-        dataset_id: z.uuidv4(),
-        filter_id: z.uuidv4(),
+        dataset_id: z.uuid(),
+        filter_id: z.uuid(),
         name: z.string(),
         excludes: z.boolean().default(true),
         conditions: z.array(filterConditionSchema),
         metadata: filterMetadataSchema,
     });
 
-export type GetFilterResponse = z.infer<typeof getFilterResponseSchema>;
+export type Filter = z.infer<typeof filterSchema>;
+
+
+
+
+export const createFilterRequestSchema
+    = z.object({
+        dataset_id: z.uuid(),
+        name: z.string(),
+        excludes: z.boolean().default(true),
+        conditions: z.array(filterConditionSchema),
+    });
+
+export type CreateFilterMutationRequest
+    = z.infer<typeof createFilterRequestSchema>;
+
+export const createFilterResponseSchema
+    = z.object({
+        dataset_id: z.uuid(),
+        filter_id: z.uuid(),
+        metadata: filterMetadataSchema,
+    });
+
+
+
+
+export const getFiltersRequestSchema
+    = z.object({
+        dataset_id: z.uuid(),
+    });
+
+export type GetFiltersRequest = z.infer<typeof getFiltersRequestSchema>;
 
 export const getFiltersResponseSchema
-    = z.array(getFilterResponseSchema);
+    = z.array(filterSchema);
+
+
 
 
 
@@ -143,12 +139,10 @@ export const updateFilterRequestSchema
         active: z.boolean().nullable().optional(),
     });
 
-export type UpdateFilterRequest = z.infer<typeof updateFilterRequestSchema>;
-
 export const updateFilterMutationRequestSchema
     = updateFilterRequestSchema.extend({
-        dataset_id: z.uuidv4(),
-        filter_id: z.uuidv4(),
+        dataset_id: z.uuid(),
+        filter_id: z.uuid(),
     });
 
 export type UpdateFilterMutationRequest
@@ -156,14 +150,18 @@ export type UpdateFilterMutationRequest
 
 export const updateFilterResponseSchema
     = z.object({
-        dataset_id: z.uuidv4(),
-        filter_id: z.uuidv4(),
+        dataset_id: z.uuid(),
+        filter_id: z.uuid(),
     });
+
+
+
+
 
 export const deleteFilterRequestSchema
     = z.object({
-        dataset_id: z.uuidv4(),
-        filter_id: z.uuidv4(),
+        dataset_id: z.uuid(),
+        filter_id: z.uuid(),
     });
 
 export type DeleteFilterRequest = z.infer<typeof deleteFilterRequestSchema>;

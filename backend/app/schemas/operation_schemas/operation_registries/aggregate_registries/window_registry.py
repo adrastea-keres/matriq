@@ -3,8 +3,8 @@ from typing import Callable
 import numpy as np
 
 from app.schemas.operation_schemas.operation_operands import (
-    OperandType,
-    OperationOperand,
+    OperandGroupType,
+    OperandGroupDefinition,
 )
 from app.schemas.operation_schemas.operation_definition import (
     OperationDomain,
@@ -194,12 +194,12 @@ STATISTICAL_WINDOW_OPERATIONS: list[OperationDefinition] = [
         associated_function=rolling_sum,
 
         operands=[
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
-            OperationOperand(
+            OperandGroupDefinition(
                 label="Window size",
-                type=OperandType.SCALAR,
+                type=OperandGroupType.SCALAR,
                 value_min=1,
                 value_default=3,
             ),
@@ -216,12 +216,12 @@ STATISTICAL_WINDOW_OPERATIONS: list[OperationDefinition] = [
         associated_function=rolling_average,
 
         operands=[
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
-            OperationOperand(
+            OperandGroupDefinition(
                 label="Window size",
-                type=OperandType.SCALAR,
+                type=OperandGroupType.SCALAR,
                 value_min=1,
                 value_default=3,
             ),
@@ -238,12 +238,12 @@ STATISTICAL_WINDOW_OPERATIONS: list[OperationDefinition] = [
         associated_function=rolling_min,
 
         operands=[
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
-            OperationOperand(
+            OperandGroupDefinition(
                 label="Window size",
-                type=OperandType.SCALAR,
+                type=OperandGroupType.SCALAR,
                 value_min=1,
                 value_default=3,
             ),
@@ -260,12 +260,12 @@ STATISTICAL_WINDOW_OPERATIONS: list[OperationDefinition] = [
         associated_function=rolling_max,
 
         operands=[
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
-            OperationOperand(
+            OperandGroupDefinition(
                 label="Window size",
-                type=OperandType.SCALAR,
+                type=OperandGroupType.SCALAR,
                 value_min=1,
                 value_default=3,
             ),
@@ -282,12 +282,12 @@ STATISTICAL_WINDOW_OPERATIONS: list[OperationDefinition] = [
         associated_function=rolling_median,
 
         operands=[
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
-            OperationOperand(
+            OperandGroupDefinition(
                 label="Window size",
-                type=OperandType.SCALAR,
+                type=OperandGroupType.SCALAR,
                 value_min=1,
                 value_default=3,
             ),
@@ -304,12 +304,12 @@ STATISTICAL_WINDOW_OPERATIONS: list[OperationDefinition] = [
         associated_function=rolling_variance,
 
         operands=[
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
-            OperationOperand(
+            OperandGroupDefinition(
                 label="Window size",
-                type=OperandType.SCALAR,
+                type=OperandGroupType.SCALAR,
                 value_min=1,
                 value_default=3,
             ),
@@ -326,12 +326,12 @@ STATISTICAL_WINDOW_OPERATIONS: list[OperationDefinition] = [
         associated_function=rolling_standard_deviation,
 
         operands=[
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
-            OperationOperand(
+            OperandGroupDefinition(
                 label="Window size",
-                type=OperandType.SCALAR,
+                type=OperandGroupType.SCALAR,
                 value_min=1,
                 value_default=3,
             ),
@@ -348,12 +348,12 @@ STATISTICAL_WINDOW_OPERATIONS: list[OperationDefinition] = [
         associated_function=moving_count,
 
         operands=[
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
-            OperationOperand(
+            OperandGroupDefinition(
                 label="Window size",
-                type=OperandType.SCALAR,
+                type=OperandGroupType.SCALAR,
                 value_min=1,
                 value_default=3,
             ),
@@ -370,8 +370,8 @@ STATISTICAL_WINDOW_OPERATIONS: list[OperationDefinition] = [
         associated_function=cumulative_sum,
 
         operands=[
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
         ],
     ),
@@ -386,8 +386,8 @@ STATISTICAL_WINDOW_OPERATIONS: list[OperationDefinition] = [
         associated_function=cumulative_average,
 
         operands=[
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
         ],
     ),

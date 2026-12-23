@@ -2,16 +2,16 @@ import { z } from "zod";
 
 export const vectorMetadataSchema
     = z.object({
-    created_at: z.string(),
-});
+        created_at: z.string(),
+    });
 
 export const vectorSchema
     = z.object({
-    vector_id: z.uuidv4(),
-    name: z.string(),
-    data: z.array(z.number()),
-    metadata: vectorMetadataSchema,
-});
+        vector_id: z.uuid(),
+        name: z.string(),
+        data: z.array(z.number()),
+        metadata: vectorMetadataSchema,
+    });
 
 export type Vector = z.infer<typeof vectorSchema>;
 
@@ -31,24 +31,24 @@ export const getVectorsResponseSchema
 
 export const createVectorRequestSchema
     = z.object({
-    name: z.string(),
-    data: z.string(),
-});
+        name: z.string(),
+        data: z.string(),
+    });
 
 export type CreateVectorRequest = z.infer<typeof createVectorRequestSchema>;
 
 export const createVectorResponseSchema
     = z.object({
-    vector_id: z.uuidv4(),
-    data: z.array(z.number()),
-    metadata: vectorMetadataSchema,
-});
+        vector_id: z.uuid(),
+        data: z.array(z.number()),
+        metadata: vectorMetadataSchema,
+    });
 
 
 
 export const deleteVectorRequestSchema
     = z.object({
-    vector_id: z.uuidv4(),
-});
+        vector_id: z.uuid(),
+    });
 
 export type DeleteVectorRequest = z.infer<typeof deleteVectorRequestSchema>;

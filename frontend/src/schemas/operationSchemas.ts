@@ -1,9 +1,8 @@
 import { z } from "zod";
 
-export const operationOperandSchema
+export const operandGroupDefinitionSchema
     = z.object({
         label: z.string(),
-        role: z.string(),
         type: z.string(),
         constraints: z.array(z.string()).nullable(),
 
@@ -16,20 +15,22 @@ export const operationOperandSchema
         value_default: z.number().nullable(),
     });
 
-export type OperationDefinitionOperand
-    = z.infer<typeof operationOperandSchema>;
+export type OperandGroupDefinition
+    = z.infer<typeof operandGroupDefinitionSchema>;
 
 export const operationDefinitionSchema
     = z.object({
-        operation_id: z.string(),
+        id: z.string(),
         name: z.string(),
         description: z.string(),
+
         domain: z.string(),
         category: z.string(),
-        operands: z.array(operationOperandSchema),
+        operands: z.array(operandGroupDefinitionSchema),
     });
 
-
+export type OperationDefinition
+    = z.infer<typeof operationDefinitionSchema>;
 
 export const getOperationDefinitionsResponseSchema
     = z.array(operationDefinitionSchema);
@@ -41,20 +42,20 @@ export const getOperationDefinitionsResponseSchema
 
 
 // Operation result creation HTTP request
-export const operationRequestOperandSchema
+export const addOperationRequestOperandSchema
     = z.discriminatedUnion("type", [
         z.object({
             type: z.literal("variable"),
-            value: z.uuidv4(),
-            dataset_id: z.uuidv4(),
+            value: z.uuid(),
+            dataset_id: z.uuid(),
         }),
         z.object({
             type: z.literal("vector"),
-            value: z.uuidv4(),
+            value: z.uuid(),
         }),
         z.object({
             type: z.literal("matrix"),
-            value: z.uuidv4(),
+            value: z.uuid(),
         }),
         z.object({
             type: z.literal("scalar"),
@@ -62,21 +63,21 @@ export const operationRequestOperandSchema
         }),
     ]);
 
-export type OperationRequestOperand
-    = z.infer<typeof operationRequestOperandSchema>;
+export type AddOperationRequestOperand
+    = z.infer<typeof addOperationRequestOperandSchema>;
 
-export const operationRequestSchema
+export const addOperationRequestSchema
     = z.object({
         name: z.string(),
         description: z.string(),
         domain: z.string(),
         category: z.string(),
         operation_id: z.string(),
-        operands: z.array(operationRequestOperandSchema),
+        operands: z.array(addOperationRequestOperandSchema),
     });
 
-export type OperationRequest
-    = z.infer<typeof operationRequestSchema>;
+export type AddOperationRequest
+    = z.infer<typeof addOperationRequestSchema>;
 
 
 
@@ -119,7 +120,7 @@ const operationResultTableSchema
 
 const operationResultItemBaseSchema
     = z.object({
-        id: z.uuidv4(),
+        operation_result_item_id: z.uuid(),
         label: z.string(),
         interpretation: z.string(),
         recommended_visual: recommendedVisualSchema.nullable(),
@@ -161,8 +162,9 @@ export type OperationResultItem
 
 // Operation result creation HTTP responses
 
-const operationResultFieldsSchema
+const operationResultBaseSchema
     = z.object({
+        operation_result_id: z.uuid(),
         name: z.string(),
         description: z.string(),
 
@@ -175,22 +177,18 @@ const operationResultFieldsSchema
 
         result_items: z.array(operationResultItemSchema),
         metadata: z.object({
-            created_at: z.iso.datetime({offset: true}),
+            created_at: z.string(),
         }),
     });
 
 export const operationResultSchema
-    = operationResultFieldsSchema.extend({
-        operation_result_id: z.uuidv4(),
-    });
+    = operationResultBaseSchema;
 
 export type OperationResult = z.infer<typeof operationResultSchema>;
 
 export const operationResponseSchema
     = z.object({
-        operation_result: operationResultFieldsSchema.extend({
-            id: z.uuidv4(),
-        }),
+        operation_result: operationResultBaseSchema,
     });
 
 
@@ -207,7 +205,7 @@ export const getOperationResultsResponseSchema
 
 export const deleteOperationResultRequestSchema
     = z.object({
-        operation_result_id: z.uuidv4(),
+        operation_result_id: z.uuid(),
     });
 
 export type DeleteOperationResultRequest

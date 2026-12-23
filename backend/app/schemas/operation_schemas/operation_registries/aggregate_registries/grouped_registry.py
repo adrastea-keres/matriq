@@ -2,8 +2,8 @@ import numpy as np
 import pandas as pd
 
 from app.schemas.operation_schemas.operation_operands import (
-    OperandType,
-    OperationOperand,
+    OperandGroupType,
+    OperandGroupDefinition,
 )
 from app.schemas.operation_schemas.operation_definition import (
     OperationDomain,
@@ -146,11 +146,11 @@ AGGREGATION_GROUPED_OPERATIONS: list[OperationDefinition] = [
         associated_function=grouped_sum,
 
         operands=[
-            OperationOperand(
-                type=OperandType.ANY_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.ANY_VAR,
             ),
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
                 operand_max=None,
             ),
         ],
@@ -166,9 +166,9 @@ AGGREGATION_GROUPED_OPERATIONS: list[OperationDefinition] = [
         associated_function=grouped_product,
 
         operands=[
-            OperationOperand(type=OperandType.ANY_VAR),
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(type=OperandGroupType.ANY_VAR),
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
                 operand_max=None,
             ),
         ],
@@ -184,9 +184,9 @@ AGGREGATION_GROUPED_OPERATIONS: list[OperationDefinition] = [
         associated_function=grouped_count,
 
         operands=[
-            OperationOperand(type=OperandType.ANY_VAR),
-            OperationOperand(
-                type=OperandType.ANY_VAR,
+            OperandGroupDefinition(type=OperandGroupType.ANY_VAR),
+            OperandGroupDefinition(
+                type=OperandGroupType.ANY_VAR,
                 operand_max=None,
             ),
         ],
@@ -202,9 +202,9 @@ AGGREGATION_GROUPED_OPERATIONS: list[OperationDefinition] = [
         associated_function=grouped_count_distinct,
 
         operands=[
-            OperationOperand(type=OperandType.ANY_VAR),
-            OperationOperand(
-                type=OperandType.ANY_VAR,
+            OperandGroupDefinition(type=OperandGroupType.ANY_VAR),
+            OperandGroupDefinition(
+                type=OperandGroupType.ANY_VAR,
                 operand_max=None,
             ),
         ],
@@ -220,9 +220,9 @@ AGGREGATION_GROUPED_OPERATIONS: list[OperationDefinition] = [
         associated_function=grouped_mean,
 
         operands=[
-            OperationOperand(type=OperandType.ANY_VAR),
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(type=OperandGroupType.ANY_VAR),
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
                 operand_max=None,
             ),
         ],
@@ -238,9 +238,9 @@ AGGREGATION_GROUPED_OPERATIONS: list[OperationDefinition] = [
         associated_function=grouped_min,
 
         operands=[
-            OperationOperand(type=OperandType.ANY_VAR),
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(type=OperandGroupType.ANY_VAR),
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
                 operand_max=None,
             ),
         ],
@@ -256,9 +256,9 @@ AGGREGATION_GROUPED_OPERATIONS: list[OperationDefinition] = [
         associated_function=grouped_max,
 
         operands=[
-            OperationOperand(type=OperandType.ANY_VAR),
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(type=OperandGroupType.ANY_VAR),
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
                 operand_max=None,
             ),
         ],
@@ -274,9 +274,9 @@ AGGREGATION_GROUPED_OPERATIONS: list[OperationDefinition] = [
         associated_function=grouped_median,
 
         operands=[
-            OperationOperand(type=OperandType.ANY_VAR),
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(type=OperandGroupType.ANY_VAR),
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
                 operand_max=None,
             ),
         ],

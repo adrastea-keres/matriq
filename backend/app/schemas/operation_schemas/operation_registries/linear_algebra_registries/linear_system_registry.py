@@ -2,9 +2,9 @@ import numpy as np
 from scipy import linalg
 
 from app.schemas.operation_schemas.operation_operands import (
-    OperandType,
-    OperationOperand,
-    OperandConstraint,
+    OperandGroupType,
+    OperandGroupDefinition,
+    OperandGroupConstraint,
 )
 from app.schemas.operation_schemas.operation_definition import (
     OperationDomain,
@@ -295,13 +295,13 @@ LINEAR_ALGEBRA_LINEAR_SYSTEM_OPERATIONS: list[OperationDefinition] = [
         associated_function=solve_linear_system,
 
         operands=[
-            OperationOperand(
-                type=OperandType.MATRIX,
+            OperandGroupDefinition(
+                type=OperandGroupType.MATRIX,
                 label="Coefficient Matrix",
-                constraints=[OperandConstraint.SQUARE],
+                constraints=[OperandGroupConstraint.SQUARE],
             ),
-            OperationOperand(
-                type=OperandType.VECTOR,
+            OperandGroupDefinition(
+                type=OperandGroupType.VECTOR,
                 label="Right-Hand Side",
             ),
         ],
@@ -319,12 +319,12 @@ LINEAR_ALGEBRA_LINEAR_SYSTEM_OPERATIONS: list[OperationDefinition] = [
         associated_function=gaussian_elimination,
 
         operands=[
-            OperationOperand(
-                type=OperandType.MATRIX,
+            OperandGroupDefinition(
+                type=OperandGroupType.MATRIX,
                 label="Coefficient Matrix",
             ),
-            OperationOperand(
-                type=OperandType.VECTOR,
+            OperandGroupDefinition(
+                type=OperandGroupType.VECTOR,
                 label="Right-Hand Side",
             ),
         ],
@@ -342,8 +342,8 @@ LINEAR_ALGEBRA_LINEAR_SYSTEM_OPERATIONS: list[OperationDefinition] = [
         associated_function=gauss_jordan_elimination,
 
         operands=[
-            OperationOperand(
-                type=OperandType.MATRIX,
+            OperandGroupDefinition(
+                type=OperandGroupType.MATRIX,
             ),
         ],
     ),
@@ -360,12 +360,12 @@ LINEAR_ALGEBRA_LINEAR_SYSTEM_OPERATIONS: list[OperationDefinition] = [
         associated_function=system_consistency,
 
         operands=[
-            OperationOperand(
-                type=OperandType.MATRIX,
+            OperandGroupDefinition(
+                type=OperandGroupType.MATRIX,
                 label="Coefficient Matrix",
             ),
-            OperationOperand(
-                type=OperandType.VECTOR,
+            OperandGroupDefinition(
+                type=OperandGroupType.VECTOR,
                 label="Right-Hand Side",
             ),
         ],
@@ -383,12 +383,12 @@ LINEAR_ALGEBRA_LINEAR_SYSTEM_OPERATIONS: list[OperationDefinition] = [
         associated_function=system_solution_count,
 
         operands=[
-            OperationOperand(
-                type=OperandType.MATRIX,
+            OperandGroupDefinition(
+                type=OperandGroupType.MATRIX,
                 label="Coefficient Matrix",
             ),
-            OperationOperand(
-                type=OperandType.VECTOR,
+            OperandGroupDefinition(
+                type=OperandGroupType.VECTOR,
                 label="Right-Hand Side",
             ),
         ],
@@ -406,13 +406,13 @@ LINEAR_ALGEBRA_LINEAR_SYSTEM_OPERATIONS: list[OperationDefinition] = [
         associated_function=back_substitution,
 
         operands=[
-            OperationOperand(
-                type=OperandType.MATRIX,
+            OperandGroupDefinition(
+                type=OperandGroupType.MATRIX,
                 label="Upper Triangular Matrix",
-                constraints=[OperandConstraint.SQUARE],
+                constraints=[OperandGroupConstraint.SQUARE],
             ),
-            OperationOperand(
-                type=OperandType.VECTOR,
+            OperandGroupDefinition(
+                type=OperandGroupType.VECTOR,
                 label="Right-Hand Side",
             ),
         ],
@@ -430,13 +430,13 @@ LINEAR_ALGEBRA_LINEAR_SYSTEM_OPERATIONS: list[OperationDefinition] = [
         associated_function=forward_substitution,
 
         operands=[
-            OperationOperand(
-                type=OperandType.MATRIX,
+            OperandGroupDefinition(
+                type=OperandGroupType.MATRIX,
                 label="Lower Triangular Matrix",
-                constraints=[OperandConstraint.SQUARE],
+                constraints=[OperandGroupConstraint.SQUARE],
             ),
-            OperationOperand(
-                type=OperandType.VECTOR,
+            OperandGroupDefinition(
+                type=OperandGroupType.VECTOR,
                 label="Right-Hand Side",
             ),
         ],
@@ -454,13 +454,13 @@ LINEAR_ALGEBRA_LINEAR_SYSTEM_OPERATIONS: list[OperationDefinition] = [
         associated_function=lu_solve,
 
         operands=[
-            OperationOperand(
-                type=OperandType.MATRIX,
+            OperandGroupDefinition(
+                type=OperandGroupType.MATRIX,
                 label="Coefficient Matrix",
-                constraints=[OperandConstraint.SQUARE],
+                constraints=[OperandGroupConstraint.SQUARE],
             ),
-            OperationOperand(
-                type=OperandType.VECTOR,
+            OperandGroupDefinition(
+                type=OperandGroupType.VECTOR,
                 label="Right-Hand Side",
             ),
         ],
@@ -478,12 +478,12 @@ LINEAR_ALGEBRA_LINEAR_SYSTEM_OPERATIONS: list[OperationDefinition] = [
         associated_function=vector_in_matrix_column_space,
 
         operands=[
-            OperationOperand(
-                type=OperandType.MATRIX,
+            OperandGroupDefinition(
+                type=OperandGroupType.MATRIX,
                 label="Subspace-Defining Matrix",
             ),
-            OperationOperand(
-                type=OperandType.VECTOR,
+            OperandGroupDefinition(
+                type=OperandGroupType.VECTOR,
                 label="Vector to Test",
             ),
         ],
@@ -501,12 +501,12 @@ LINEAR_ALGEBRA_LINEAR_SYSTEM_OPERATIONS: list[OperationDefinition] = [
         associated_function=vector_in_matrix_row_space,
 
         operands=[
-            OperationOperand(
-                type=OperandType.MATRIX,
+            OperandGroupDefinition(
+                type=OperandGroupType.MATRIX,
                 label="Subspace-Defining Matrix",
             ),
-            OperationOperand(
-                type=OperandType.VECTOR,
+            OperandGroupDefinition(
+                type=OperandGroupType.VECTOR,
                 label="Vector to Test",
             ),
         ],
@@ -524,12 +524,12 @@ LINEAR_ALGEBRA_LINEAR_SYSTEM_OPERATIONS: list[OperationDefinition] = [
         associated_function=vector_orthogonal_to_matrix_space,
 
         operands=[
-            OperationOperand(
-                type=OperandType.MATRIX,
+            OperandGroupDefinition(
+                type=OperandGroupType.MATRIX,
                 label="Subspace-Defining Matrix",
             ),
-            OperationOperand(
-                type=OperandType.VECTOR,
+            OperandGroupDefinition(
+                type=OperandGroupType.VECTOR,
                 label="Vector to Test",
             ),
         ],

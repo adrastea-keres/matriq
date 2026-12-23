@@ -22,25 +22,25 @@ export default function LandingPage() {
             title: "Features",
             description: "MatriQ provides tools for statistical analysis and linear algebra, allowing you to upload datasets, perform mathematical computations, visualize results, and understand the insights behind your data.",
             sectionBody: <FeaturesSection />,
-            id: "features",
+            operation_result_id: "features",
         },
         {
             title: "How It Works",
             description: "MatriQ makes data analysis easier by guiding you through dataset importing, operation configuration, computation, and result interpretation.",
             sectionBody: <HowItWorksSection />,
-            id: "",
+            operation_result_id: "",
         },
         {
             title: "About Us",
             description: "MatriQ is brought to life by a team of six aspiring IT professionals, combining our skills in development, design, testing, and data research to make statistical analysis and linear algebra more accessible and understandable.",
             sectionBody: <MembersSection />,
-            id: "about-us",
+            operation_result_id: "about-us",
         },
         {
             title: "Contact Us",
             description: "Have questions, suggestions, or feedback about MatriQ? Get in touch with our team. We'd love to hear from you.",
             sectionBody: <ContactUsSection />,
-            id: "",
+            operation_result_id: "",
         },
     ];
 

@@ -2,8 +2,8 @@ import numpy as np
 from scipy import stats
 
 from app.schemas.operation_schemas.operation_operands import (
-    OperandType,
-    OperationOperand,
+    OperandGroupType,
+    OperandGroupDefinition,
 )
 from app.schemas.operation_schemas.operation_definition import (
     OperationDomain,
@@ -186,8 +186,8 @@ STATISTICS_DESCRIPTIVE_OPERATIONS: list[OperationDefinition] = [
         associated_function=calculate_mean,
 
         operands=[
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
         ],
     ),
@@ -204,8 +204,8 @@ STATISTICS_DESCRIPTIVE_OPERATIONS: list[OperationDefinition] = [
         associated_function=calculate_median,
 
         operands=[
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
         ],
     ),
@@ -222,8 +222,8 @@ STATISTICS_DESCRIPTIVE_OPERATIONS: list[OperationDefinition] = [
         associated_function=calculate_mode,
 
         operands=[
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
         ],
     ),
@@ -240,8 +240,8 @@ STATISTICS_DESCRIPTIVE_OPERATIONS: list[OperationDefinition] = [
         associated_function=calculate_maximum,
 
         operands=[
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
         ],
     ),
@@ -258,8 +258,8 @@ STATISTICS_DESCRIPTIVE_OPERATIONS: list[OperationDefinition] = [
         associated_function=calculate_minimum,
 
         operands=[
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
         ],
     ),
@@ -276,8 +276,8 @@ STATISTICS_DESCRIPTIVE_OPERATIONS: list[OperationDefinition] = [
         associated_function=calculate_range,
 
         operands=[
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
         ],
     ),
@@ -294,8 +294,8 @@ STATISTICS_DESCRIPTIVE_OPERATIONS: list[OperationDefinition] = [
         associated_function=calculate_variance,
 
         operands=[
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
         ],
     ),
@@ -312,8 +312,8 @@ STATISTICS_DESCRIPTIVE_OPERATIONS: list[OperationDefinition] = [
         associated_function=calculate_standard_deviation,
 
         operands=[
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
         ],
     ),
@@ -330,11 +330,11 @@ STATISTICS_DESCRIPTIVE_OPERATIONS: list[OperationDefinition] = [
         associated_function=calculate_quantile,
 
         operands=[
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
-            OperationOperand(
-                type=OperandType.SCALAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.SCALAR,
                 label="Percentile",
                 value_min=0,
                 value_max=100,
@@ -355,8 +355,8 @@ STATISTICS_DESCRIPTIVE_OPERATIONS: list[OperationDefinition] = [
         associated_function=calculate_interquartile_range,
 
         operands=[
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
         ],
     ),
@@ -373,8 +373,8 @@ STATISTICS_DESCRIPTIVE_OPERATIONS: list[OperationDefinition] = [
         associated_function=calculate_skewness,
 
         operands=[
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
         ],
     ),
@@ -391,8 +391,8 @@ STATISTICS_DESCRIPTIVE_OPERATIONS: list[OperationDefinition] = [
         associated_function=calculate_kurtosis,
 
         operands=[
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
         ],
     ),
@@ -409,12 +409,12 @@ STATISTICS_DESCRIPTIVE_OPERATIONS: list[OperationDefinition] = [
         associated_function=calculate_frequency,
 
         operands=[
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
                 label="Variable",
             ),
-            OperationOperand(
-                type=OperandType.SCALAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.SCALAR,
                 label="Value to Count",
             ),
         ],
@@ -432,8 +432,8 @@ STATISTICS_DESCRIPTIVE_OPERATIONS: list[OperationDefinition] = [
         associated_function=calculate_frequency_distribution,
 
         operands=[
-            OperationOperand(
-                type=OperandType.ANY_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.ANY_VAR,
             ),
         ],
     ),

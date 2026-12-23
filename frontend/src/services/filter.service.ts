@@ -1,5 +1,5 @@
 import {
-    createFilterMutationRequestSchema,
+    createFilterRequestSchema,
     createFilterResponseSchema,
     deleteFilterRequestSchema,
     getFiltersRequestSchema,
@@ -30,8 +30,10 @@ export const filterService = {
         return getFiltersResponseSchema.parse(data);
     },
 
+
+
     async createFilter(request: CreateFilterMutationRequest) {
-        const validatedRequest = createFilterMutationRequestSchema.parse(request);
+        const validatedRequest = createFilterRequestSchema.parse(request);
         const {dataset_id, ...filterRequest} = validatedRequest;
         const response: Response = await fetch(
             `${API_URL}/datasets/${dataset_id}/filters`,
@@ -49,6 +51,8 @@ export const filterService = {
         const data: unknown = await response.json();
         return createFilterResponseSchema.parse(data);
     },
+
+
 
     async updateFilter(request: UpdateFilterMutationRequest) {
         const validatedRequest = updateFilterMutationRequestSchema.parse(request);
@@ -71,6 +75,8 @@ export const filterService = {
         const data: unknown = await response.json();
         return updateFilterResponseSchema.parse(data);
     },
+
+
 
     async deleteFilter(request: DeleteFilterRequest) {
         const validatedRequest = deleteFilterRequestSchema.parse(request);

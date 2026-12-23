@@ -42,7 +42,7 @@ class DatasetMetadata(BaseModel):
 type DatasetData = dict[UUID, np.ndarray]
 
 class Dataset(NumpyArrayModel):
-    id: UUID = Field(default_factory=uuid4)
+    dataset_id: UUID = Field(default_factory=uuid4)
     title: str
 
     data: DatasetData
@@ -70,7 +70,7 @@ class Dataset(NumpyArrayModel):
             (
                 dataset_filter
                 for dataset_filter in self.filters
-                if dataset_filter.id == filter_id
+                if dataset_filter.filter_id == filter_id
             ),
             None,
         )
@@ -123,16 +123,8 @@ class UploadDatasetRequest(BaseModel):
     title: str
 
 class UploadDatasetResponse(BaseModel):
+    dataset_id: UUID
     metadata: DatasetMetadata
-    dataset_id: UUID
-
-
-
-class UpdateDatasetRequest(BaseModel):
-    title: str
-
-class UpdateDatasetResponse(BaseModel):
-    dataset_id: UUID
 
 
 

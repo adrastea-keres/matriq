@@ -1,5 +1,5 @@
 from app.schemas.operation_schemas.operation_definition import (
-    OperationRequest,
+    AddOperationRequest,
     OperationResult,
 )
 from app.schemas.operation_schemas.operation_registries.linear_algebra_registries.vector_registry import (
@@ -9,7 +9,7 @@ from app.services.operation_handlers.common import dispatch_registered_operation
 
 
 def handle(
-    request: OperationRequest,
+    request: AddOperationRequest,
     operands: list[object],
     operand_names: list[str | int | float],
 ) -> OperationResult:

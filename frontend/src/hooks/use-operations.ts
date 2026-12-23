@@ -2,7 +2,7 @@ import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {operationService} from "../services/operation.service.ts";
 import type {
     DeleteOperationResultRequest,
-    OperationRequest,
+    AddOperationRequest,
 } from "../schemas/operationSchemas.ts";
 
 
@@ -39,7 +39,7 @@ export function useAddOperation() {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: (request: OperationRequest) =>
+        mutationFn: (request: AddOperationRequest) =>
             operationService.addOperation(request),
 
         onSuccess: async () => {

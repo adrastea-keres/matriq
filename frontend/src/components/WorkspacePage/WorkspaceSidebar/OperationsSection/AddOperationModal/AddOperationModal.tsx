@@ -9,7 +9,7 @@ import {useDatasets} from "../../../../../hooks/use-datasets.ts";
 import {useMatrices} from "../../../../../hooks/use-matrices.ts";
 import {useVectors} from "../../../../../hooks/use-vectors.ts";
 
-import type {OperationDefinitionOperand} from "../../../../../schemas/operationSchemas.ts";
+import type {OperandGroupDefinition} from "../../../../../schemas/operationSchemas.ts";
 
 import {
     type OperationCategoryType,
@@ -102,7 +102,7 @@ export default function AddOperationModal({onClose}: IAddOperationModal) {
         (state) => state.setCurrentOperationDefinition,
     );
     const selectedDefinition = operationDefinitions?.find(
-        (definition) => definition.operation_id === currentOperationDefinition,
+        (definition) => definition.id === currentOperationDefinition,
     );
 
 
@@ -136,7 +136,7 @@ export default function AddOperationModal({onClose}: IAddOperationModal) {
     function selectOperation(selectedOperationId: string) {
         const selectedOperationDefinition = operationDefinitions?.find(
             (operation) =>
-                operation.operation_id === selectedOperationId,
+                operation.id === selectedOperationId,
         );
 
         setCurrentOperationDefinition(selectedOperationId);
@@ -154,7 +154,7 @@ export default function AddOperationModal({onClose}: IAddOperationModal) {
         groupIndex: number,
         inputIndex: number,
         newValue: string,
-        operand: OperationDefinitionOperand,
+        operand: OperandGroupDefinition,
     ) {
         setOperandValues((current) => {
             // This uses the existing values for the specified operand group,

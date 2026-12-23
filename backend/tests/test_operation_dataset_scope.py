@@ -7,11 +7,11 @@ from fastapi import HTTPException
 
 from app.schemas.operation_schemas.operation_definition import (
     OperationDomain,
-    OperationRequest,
-    OperationRequestOperand,
+    AddOperationRequest,
+    AddOperationRequestOperand,
     StatisticalCategory,
 )
-from app.services.operation_services import handle_operation
+from app.services.operation_services import add_operation
 from app.stores.resource_store import ResourceStore
 
 
@@ -39,19 +39,19 @@ class OperationDatasetScopeTests(unittest.IsolatedAsyncioTestCase):
             matrix_store={},
             vector_store={},
         )
-        request = OperationRequest(
+        request = AddOperationRequest(
             name="Dataset scope test",
             description="Checks that variable operands share a dataset",
             domain=OperationDomain.STATISTICS,
             category=StatisticalCategory.DESCRIPTIVE,
             operation_id="mean",
             operands=[
-                OperationRequestOperand(
+                AddOperationRequestOperand(
                     type="variable",
                     value=first_variable_id,
                     dataset_id=first_dataset_id,
                 ),
-                OperationRequestOperand(
+                AddOperationRequestOperand(
                     type="variable",
                     value=second_variable_id,
                     dataset_id=second_dataset_id,
@@ -60,7 +60,7 @@ class OperationDatasetScopeTests(unittest.IsolatedAsyncioTestCase):
         )
 
         with self.assertRaises(HTTPException) as raised:
-            await handle_operation(request, app_state, ResourceStore())
+            await add_operation(request, app_state, ResourceStore())
 
         self.assertEqual(raised.exception.status_code, 400)
         self.assertEqual(

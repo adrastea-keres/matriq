@@ -1,8 +1,8 @@
 import numpy as np
 
 from app.schemas.operation_schemas.operation_operands import (
-    OperandType,
-    OperationOperand,
+    OperandGroupType,
+    OperandGroupDefinition,
 )
 from app.schemas.operation_schemas.operation_definition import (
     OperationDomain,
@@ -98,8 +98,8 @@ AGGREGATION_NON_GROUPED_OPERATIONS: list[OperationDefinition] = [
         associated_function=aggregate_sum,
 
         operands=[
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
         ],
     ),
@@ -114,8 +114,8 @@ AGGREGATION_NON_GROUPED_OPERATIONS: list[OperationDefinition] = [
         associated_function=aggregate_product,
 
         operands=[
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
         ],
     ),
@@ -130,8 +130,8 @@ AGGREGATION_NON_GROUPED_OPERATIONS: list[OperationDefinition] = [
         associated_function=aggregate_count,
 
         operands=[
-            OperationOperand(
-                type=OperandType.ANY_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.ANY_VAR,
             ),
         ],
     ),
@@ -146,8 +146,8 @@ AGGREGATION_NON_GROUPED_OPERATIONS: list[OperationDefinition] = [
         associated_function=aggregate_count_distinct,
 
         operands=[
-            OperationOperand(
-                type=OperandType.ANY_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.ANY_VAR,
             ),
         ],
     ),
@@ -162,8 +162,8 @@ AGGREGATION_NON_GROUPED_OPERATIONS: list[OperationDefinition] = [
         associated_function=aggregate_mean,
 
         operands=[
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
         ],
     ),
@@ -178,8 +178,8 @@ AGGREGATION_NON_GROUPED_OPERATIONS: list[OperationDefinition] = [
         associated_function=aggregate_min,
 
         operands=[
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
         ],
     ),
@@ -194,8 +194,8 @@ AGGREGATION_NON_GROUPED_OPERATIONS: list[OperationDefinition] = [
         associated_function=aggregate_max,
 
         operands=[
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
         ],
     ),
@@ -210,8 +210,8 @@ AGGREGATION_NON_GROUPED_OPERATIONS: list[OperationDefinition] = [
         associated_function=aggregate_median,
 
         operands=[
-            OperationOperand(
-                type=OperandType.NUMERICAL_VAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
         ],
     ),

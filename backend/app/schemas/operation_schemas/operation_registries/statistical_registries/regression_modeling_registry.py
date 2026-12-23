@@ -1,8 +1,8 @@
 import numpy as np
 
 from app.schemas.operation_schemas.operation_operands import (
-    OperandType,
-    OperationOperand,
+    OperandGroupType,
+    OperandGroupDefinition,
 )
 from app.schemas.operation_schemas.operation_definition import (
     OperationDomain,
@@ -193,13 +193,13 @@ STATISTICS_REGRESSION_MODELING_OPERATIONS: list[OperationDefinition] = [
         associated_function=simple_linear_regression,
 
         operands=[
-            OperationOperand(
+            OperandGroupDefinition(
                 label="Predictor variable",
-                type=OperandType.NUMERICAL_VAR,
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
-            OperationOperand(
+            OperandGroupDefinition(
                 label="Dependent variable",
-                type=OperandType.NUMERICAL_VAR,
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
         ],
     ),
@@ -216,15 +216,15 @@ STATISTICS_REGRESSION_MODELING_OPERATIONS: list[OperationDefinition] = [
         associated_function=multiple_linear_regression,
 
         operands=[
-            OperationOperand(
+            OperandGroupDefinition(
                 label="Independent variables",
-                type=OperandType.NUMERICAL_VAR,
+                type=OperandGroupType.NUMERICAL_VAR,
                 operand_min=2,
                 operand_max=None,
             ),
-            OperationOperand(
+            OperandGroupDefinition(
                 label="Dependent variable",
-                type=OperandType.NUMERICAL_VAR,
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
         ],
     ),
@@ -241,13 +241,13 @@ STATISTICS_REGRESSION_MODELING_OPERATIONS: list[OperationDefinition] = [
         associated_function=regression_residuals,
 
         operands=[
-            OperationOperand(
+            OperandGroupDefinition(
                 label="Observed values",
-                type=OperandType.NUMERICAL_VAR,
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
-            OperationOperand(
+            OperandGroupDefinition(
                 label="Predicted values",
-                type=OperandType.NUMERICAL_VAR,
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
         ],
     ),
@@ -264,13 +264,13 @@ STATISTICS_REGRESSION_MODELING_OPERATIONS: list[OperationDefinition] = [
         associated_function=residual_sum_of_squares,
 
         operands=[
-            OperationOperand(
+            OperandGroupDefinition(
                 label="Observed values",
-                type=OperandType.NUMERICAL_VAR,
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
-            OperationOperand(
+            OperandGroupDefinition(
                 label="Predicted values",
-                type=OperandType.NUMERICAL_VAR,
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
         ],
     ),
@@ -287,13 +287,13 @@ STATISTICS_REGRESSION_MODELING_OPERATIONS: list[OperationDefinition] = [
         associated_function=r_squared,
 
         operands=[
-            OperationOperand(
+            OperandGroupDefinition(
                 label="Observed values",
-                type=OperandType.NUMERICAL_VAR,
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
-            OperationOperand(
+            OperandGroupDefinition(
                 label="Predicted values",
-                type=OperandType.NUMERICAL_VAR,
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
         ],
     ),
@@ -310,15 +310,15 @@ STATISTICS_REGRESSION_MODELING_OPERATIONS: list[OperationDefinition] = [
         associated_function=regression_coefficients,
 
         operands=[
-            OperationOperand(
+            OperandGroupDefinition(
                 label="Independent variables",
-                type=OperandType.NUMERICAL_VAR,
+                type=OperandGroupType.NUMERICAL_VAR,
                 operand_min=2,
                 operand_max=None,
             ),
-            OperationOperand(
+            OperandGroupDefinition(
                 label="Dependent variable",
-                type=OperandType.NUMERICAL_VAR,
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
         ],
     ),
@@ -335,17 +335,17 @@ STATISTICS_REGRESSION_MODELING_OPERATIONS: list[OperationDefinition] = [
         associated_function=polynomial_regression,
 
         operands=[
-            OperationOperand(
+            OperandGroupDefinition(
                 label="Predictor variable",
-                type=OperandType.NUMERICAL_VAR,
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
-            OperationOperand(
+            OperandGroupDefinition(
                 label="Dependent variable",
-                type=OperandType.NUMERICAL_VAR,
+                type=OperandGroupType.NUMERICAL_VAR,
             ),
-            OperationOperand(
+            OperandGroupDefinition(
                 label="Polynomial degree",
-                type=OperandType.SCALAR,
+                type=OperandGroupType.SCALAR,
                 value_min=1,
                 value_default=2,
             ),
@@ -364,15 +364,15 @@ STATISTICS_REGRESSION_MODELING_OPERATIONS: list[OperationDefinition] = [
         associated_function=logistic_regression,
 
         operands=[
-            OperationOperand(
+            OperandGroupDefinition(
                 label="Predictor variables",
-                type=OperandType.NUMERICAL_VAR,
+                type=OperandGroupType.NUMERICAL_VAR,
                 operand_min=1,
                 operand_max=None,
             ),
-            OperationOperand(
+            OperandGroupDefinition(
                 label="Binary outcome",
-                type=OperandType.CATEGORICAL_VAR,
+                type=OperandGroupType.CATEGORICAL_VAR,
             ),
         ],
     ),

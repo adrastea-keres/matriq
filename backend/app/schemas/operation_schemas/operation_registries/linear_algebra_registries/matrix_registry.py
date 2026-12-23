@@ -1,15 +1,15 @@
 import numpy as np
 
 from app.schemas.operation_schemas.operation_operands import (
-    OperandType,
-    OperationOperand,
+    OperandGroupType,
+    OperandGroupDefinition,
 )
 from app.schemas.operation_schemas.operation_definition import (
     OperationDomain,
     LinearAlgebraCategory,
     OperationDefinition,
 )
-from app.schemas.operation_schemas.operation_operands import OperandConstraint
+from app.schemas.operation_schemas.operation_operands import OperandGroupConstraint
 from app.schemas.operation_schemas.operation_registries.linear_algebra_registries.helper_functions import (
     _validate_scalar,
     _validate_matrix,
@@ -144,11 +144,11 @@ LINEAR_ALGEBRA_MATRIX_OPERATIONS: list[OperationDefinition] = [
         associated_function=matrix_add,
 
         operands=[
-            OperationOperand(
-                type=OperandType.MATRIX,
+            OperandGroupDefinition(
+                type=OperandGroupType.MATRIX,
             ),
-            OperationOperand(
-                type=OperandType.MATRIX,
+            OperandGroupDefinition(
+                type=OperandGroupType.MATRIX,
             ),
         ],
     ),
@@ -165,12 +165,12 @@ LINEAR_ALGEBRA_MATRIX_OPERATIONS: list[OperationDefinition] = [
         associated_function=matrix_subtract,
 
         operands=[
-            OperationOperand(
-                type=OperandType.MATRIX,
+            OperandGroupDefinition(
+                type=OperandGroupType.MATRIX,
                 label="Minuend Matrix",
             ),
-            OperationOperand(
-                type=OperandType.MATRIX,
+            OperandGroupDefinition(
+                type=OperandGroupType.MATRIX,
                 label="Subtrahend Matrix",
             ),
         ],
@@ -188,11 +188,11 @@ LINEAR_ALGEBRA_MATRIX_OPERATIONS: list[OperationDefinition] = [
         associated_function=matrix_scalar_multiply,
 
         operands=[
-            OperationOperand(
-                type=OperandType.MATRIX,
+            OperandGroupDefinition(
+                type=OperandGroupType.MATRIX,
             ),
-            OperationOperand(
-                type=OperandType.SCALAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.SCALAR,
             ),
         ],
     ),
@@ -209,12 +209,12 @@ LINEAR_ALGEBRA_MATRIX_OPERATIONS: list[OperationDefinition] = [
         associated_function=matrix_multiply,
 
         operands=[
-            OperationOperand(
-                type=OperandType.MATRIX,
+            OperandGroupDefinition(
+                type=OperandGroupType.MATRIX,
                 label="Left Matrix",
             ),
-            OperationOperand(
-                type=OperandType.MATRIX,
+            OperandGroupDefinition(
+                type=OperandGroupType.MATRIX,
                 label="Right Matrix",
             ),
         ],
@@ -232,9 +232,9 @@ LINEAR_ALGEBRA_MATRIX_OPERATIONS: list[OperationDefinition] = [
         associated_function=determinant,
 
         operands=[
-            OperationOperand(
-                type=OperandType.MATRIX,
-                constraints=[OperandConstraint.SQUARE],
+            OperandGroupDefinition(
+                type=OperandGroupType.MATRIX,
+                constraints=[OperandGroupConstraint.SQUARE],
             ),
         ],
     ),
@@ -251,9 +251,9 @@ LINEAR_ALGEBRA_MATRIX_OPERATIONS: list[OperationDefinition] = [
         associated_function=matrix_trace,
 
         operands=[
-            OperationOperand(
-                type=OperandType.MATRIX,
-                constraints=[OperandConstraint.SQUARE],
+            OperandGroupDefinition(
+                type=OperandGroupType.MATRIX,
+                constraints=[OperandGroupConstraint.SQUARE],
             ),
         ],
     ),
@@ -270,9 +270,9 @@ LINEAR_ALGEBRA_MATRIX_OPERATIONS: list[OperationDefinition] = [
         associated_function=matrix_inverse,
 
         operands=[
-            OperationOperand(
-                type=OperandType.MATRIX,
-                constraints=[OperandConstraint.SQUARE],
+            OperandGroupDefinition(
+                type=OperandGroupType.MATRIX,
+                constraints=[OperandGroupConstraint.SQUARE],
             ),
         ],
     ),
@@ -289,8 +289,8 @@ LINEAR_ALGEBRA_MATRIX_OPERATIONS: list[OperationDefinition] = [
         associated_function=matrix_rank,
 
         operands=[
-            OperationOperand(
-                type=OperandType.MATRIX,
+            OperandGroupDefinition(
+                type=OperandGroupType.MATRIX,
             ),
         ],
     ),
@@ -307,8 +307,8 @@ LINEAR_ALGEBRA_MATRIX_OPERATIONS: list[OperationDefinition] = [
         associated_function=matrix_norm_frobenius,
 
         operands=[
-            OperationOperand(
-                type=OperandType.MATRIX,
+            OperandGroupDefinition(
+                type=OperandGroupType.MATRIX,
             ),
         ],
     ),

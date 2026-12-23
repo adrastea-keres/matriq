@@ -1,9 +1,9 @@
 import numpy as np
 
 from app.schemas.operation_schemas.operation_operands import (
-    OperandType,
-    OperationOperand,
-    OperandConstraint,
+    OperandGroupType,
+    OperandGroupDefinition,
+    OperandGroupConstraint,
 )
 from app.schemas.operation_schemas.operation_definition import (
     OperationDomain,
@@ -267,12 +267,12 @@ LINEAR_ALGEBRA_TRANSFORMATION_OPERATIONS: list[OperationDefinition] = [
         associated_function=apply_linear_transformation,
 
         operands=[
-            OperationOperand(
-                type=OperandType.MATRIX,
+            OperandGroupDefinition(
+                type=OperandGroupType.MATRIX,
                 label="Transformation Matrix",
             ),
-            OperationOperand(
-                type=OperandType.VECTOR,
+            OperandGroupDefinition(
+                type=OperandGroupType.VECTOR,
             ),
         ],
     ),
@@ -289,12 +289,12 @@ LINEAR_ALGEBRA_TRANSFORMATION_OPERATIONS: list[OperationDefinition] = [
         associated_function=compose_transformations,
 
         operands=[
-            OperationOperand(
-                type=OperandType.MATRIX,
+            OperandGroupDefinition(
+                type=OperandGroupType.MATRIX,
                 label="First Transformation Matrix (applied first)",
             ),
-            OperationOperand(
-                type=OperandType.MATRIX,
+            OperandGroupDefinition(
+                type=OperandGroupType.MATRIX,
                 label="Second Transformation Matrix (applied second)",
             ),
         ],
@@ -312,8 +312,8 @@ LINEAR_ALGEBRA_TRANSFORMATION_OPERATIONS: list[OperationDefinition] = [
         associated_function=identity_transformation,
 
         operands=[
-            OperationOperand(
-                type=OperandType.VECTOR,
+            OperandGroupDefinition(
+                type=OperandGroupType.VECTOR,
             ),
         ],
     ),
@@ -330,16 +330,16 @@ LINEAR_ALGEBRA_TRANSFORMATION_OPERATIONS: list[OperationDefinition] = [
         associated_function=rotation_transformation,
 
         operands=[
-            OperationOperand(
-                type=OperandType.VECTOR,
+            OperandGroupDefinition(
+                type=OperandGroupType.VECTOR,
                 label="Vector to Rotate",
             ),
-            OperationOperand(
-                type=OperandType.SCALAR,
+            OperandGroupDefinition(
+                type=OperandGroupType.SCALAR,
                 label="Rotation Angle",
             ),
-            OperationOperand(
-                type=OperandType.VECTOR,
+            OperandGroupDefinition(
+                type=OperandGroupType.VECTOR,
                 label="Rotation Axis (3D only)",
                 operand_min=0,
                 operand_max=1,
@@ -359,13 +359,13 @@ LINEAR_ALGEBRA_TRANSFORMATION_OPERATIONS: list[OperationDefinition] = [
         associated_function=reflection_transformation,
 
         operands=[
-            OperationOperand(
-                type=OperandType.MATRIX,
+            OperandGroupDefinition(
+                type=OperandGroupType.MATRIX,
                 label="Reflection Matrix",
-                constraints=[OperandConstraint.SQUARE],
+                constraints=[OperandGroupConstraint.SQUARE],
             ),
-            OperationOperand(
-                type=OperandType.VECTOR,
+            OperandGroupDefinition(
+                type=OperandGroupType.VECTOR,
                 label="Vector to Reflect",
             ),
         ],
@@ -383,12 +383,12 @@ LINEAR_ALGEBRA_TRANSFORMATION_OPERATIONS: list[OperationDefinition] = [
         associated_function=scaling_transformation,
 
         operands=[
-            OperationOperand(
-                type=OperandType.VECTOR,
+            OperandGroupDefinition(
+                type=OperandGroupType.VECTOR,
                 label="Scaling Factors",
             ),
-            OperationOperand(
-                type=OperandType.VECTOR,
+            OperandGroupDefinition(
+                type=OperandGroupType.VECTOR,
                 label="Vector to Scale",
             ),
         ],
@@ -406,13 +406,13 @@ LINEAR_ALGEBRA_TRANSFORMATION_OPERATIONS: list[OperationDefinition] = [
         associated_function=shear_transformation,
 
         operands=[
-            OperationOperand(
-                type=OperandType.MATRIX,
+            OperandGroupDefinition(
+                type=OperandGroupType.MATRIX,
                 label="Shear Matrix",
-                constraints=[OperandConstraint.SQUARE],
+                constraints=[OperandGroupConstraint.SQUARE],
             ),
-            OperationOperand(
-                type=OperandType.VECTOR,
+            OperandGroupDefinition(
+                type=OperandGroupType.VECTOR,
                 label="Vector to Transform",
             ),
         ],
@@ -430,12 +430,12 @@ LINEAR_ALGEBRA_TRANSFORMATION_OPERATIONS: list[OperationDefinition] = [
         associated_function=projection_transformation,
 
         operands=[
-            OperationOperand(
-                type=OperandType.MATRIX,
+            OperandGroupDefinition(
+                type=OperandGroupType.MATRIX,
                 label="Basis Matrix",
             ),
-            OperationOperand(
-                type=OperandType.VECTOR,
+            OperandGroupDefinition(
+                type=OperandGroupType.VECTOR,
                 label="Vector to Project",
             ),
         ],
@@ -453,18 +453,18 @@ LINEAR_ALGEBRA_TRANSFORMATION_OPERATIONS: list[OperationDefinition] = [
         associated_function=change_of_basis,
 
         operands=[
-            OperationOperand(
-                type=OperandType.MATRIX,
+            OperandGroupDefinition(
+                type=OperandGroupType.MATRIX,
                 label="Source Basis Matrix",
-                constraints=[OperandConstraint.SQUARE],
+                constraints=[OperandGroupConstraint.SQUARE],
             ),
-            OperationOperand(
-                type=OperandType.MATRIX,
+            OperandGroupDefinition(
+                type=OperandGroupType.MATRIX,
                 label="Target Basis Matrix",
-                constraints=[OperandConstraint.SQUARE],
+                constraints=[OperandGroupConstraint.SQUARE],
             ),
-            OperationOperand(
-                type=OperandType.VECTOR,
+            OperandGroupDefinition(
+                type=OperandGroupType.VECTOR,
                 label="Source Coordinates",
             ),
         ],
@@ -482,8 +482,8 @@ LINEAR_ALGEBRA_TRANSFORMATION_OPERATIONS: list[OperationDefinition] = [
         associated_function=transformation_matrix,
 
         operands=[
-            OperationOperand(
-                type=OperandType.MATRIX,
+            OperandGroupDefinition(
+                type=OperandGroupType.MATRIX,
                 label="Transformed Basis Vectors",
             ),
         ],

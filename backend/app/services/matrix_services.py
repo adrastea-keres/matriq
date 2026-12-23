@@ -10,8 +10,6 @@ from app.schemas.matrix_schemas import (
 
     CreateMatrixRequest,
     CreateMatrixResponse,
-    UpdateMatrixRequest,
-    UpdateMatrixResponse,
 )
 from app.stores.resource_store import ResourceStore
 
@@ -73,7 +71,7 @@ async def get_matrices(
 ) -> list[GetMatrixResponse]:
     return [
         GetMatrixResponse(
-            matrix_id=matrix.id,
+            matrix_id=matrix.matrix_id,
             name=matrix.name,
             data=matrix.data.tolist(),
             metadata=matrix.metadata,
@@ -83,8 +81,8 @@ async def get_matrices(
 
 
 async def create_matrix(
-    request: CreateMatrixRequest,
-    matrix_store: ResourceStore[Matrix],
+        request: CreateMatrixRequest,
+        matrix_store: ResourceStore[Matrix],
 ) -> CreateMatrixResponse:
 
     matrix_data = _parse_matrix_data(request.data)
@@ -96,41 +94,15 @@ async def create_matrix(
         metadata=matrix_metadata,
     )
 
-    matrix_store.add(matrix.id, matrix)
+    matrix_store.add(matrix.matrix_id, matrix)
 
     return CreateMatrixResponse(
-        matrix_id=matrix.id,
+        matrix_id=matrix.matrix_id,
         data=matrix.data.tolist(),
         metadata=matrix.metadata,
     )
 
 
-
-
-async def update_matrix(
-        matrix_id: UUID,
-        request: UpdateMatrixRequest,
-        matrix_store: ResourceStore[Matrix],
-) -> UpdateMatrixResponse:
-    matrix = matrix_store.get(matrix_id)
-    if matrix is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Matrix not found."
-        )
-
-    matrix.name = request.name
-
-    matrix.data = _parse_matrix_data(request.data)
-
-    updated_matrix = matrix_store.update(matrix.id, matrix)
-    assert isinstance(updated_matrix, Matrix)
-
-    return UpdateMatrixResponse(
-        matrix_id=updated_matrix.id,
-        data=updated_matrix.data.tolist(),
-        metadata=updated_matrix.metadata,
-    )
 
 
 async def delete_matrix(

@@ -10,8 +10,6 @@ from app.schemas.vector_schemas import (
 
     CreateVectorRequest,
     CreateVectorResponse,
-    UpdateVectorRequest,
-    UpdateVectorResponse,
 )
 from app.stores.resource_store import ResourceStore
 
@@ -59,7 +57,7 @@ async def get_vectors(
 ) -> list[GetVectorResponse]:
     return [
         GetVectorResponse(
-            vector_id=vector.id,
+            vector_id=vector.vector_id,
             name=vector.name,
             data=vector.data.tolist(),
             metadata=vector.metadata,
@@ -69,8 +67,8 @@ async def get_vectors(
 
 
 async def create_vector(
-    request: CreateVectorRequest,
-    vector_store: ResourceStore[Vector],
+        request: CreateVectorRequest,
+        vector_store: ResourceStore[Vector],
 ) -> CreateVectorResponse:
 
     vector_data = _parse_vector_data(request.data)
@@ -82,41 +80,12 @@ async def create_vector(
         metadata=vector_metadata,
     )
 
-    vector_store.add(vector.id, vector)
+    vector_store.add(vector.vector_id, vector)
 
     return CreateVectorResponse(
-        vector_id=vector.id,
+        vector_id=vector.vector_id,
         data=vector.data.tolist(),
         metadata=vector.metadata,
-    )
-
-
-
-
-async def update_vector(
-        vector_id: UUID,
-        request: UpdateVectorRequest,
-        vector_store: ResourceStore[Vector],
-) -> UpdateVectorResponse:
-    vector = vector_store.get(vector_id)
-    if vector is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Vector not found."
-        )
-    assert isinstance(vector, Vector)
-
-    vector.name = request.name
-
-    vector.data = _parse_vector_data(request.data)
-
-    updated_vector = vector_store.update(vector.id, vector)
-    assert isinstance(updated_vector, Vector)
-
-    return UpdateVectorResponse(
-        vector_id=updated_vector.id,
-        data=updated_vector.data.tolist(),
-        metadata=updated_vector.metadata,
     )
 
 
